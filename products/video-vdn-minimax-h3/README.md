@@ -327,8 +327,8 @@ docker exec -it vdn-h3 bash
 | 项目 | 推荐版本 | 说明 |
 |---|---|---|
 | 操作系统 | Ubuntu 22.04 LTS / 24.04 LTS | Linux 环境最佳 |
-| NVIDIA 驱动 | >= 535.129.03（Hopper/Blackwell 推荐 >= 550/570.xx） | 支持 CUDA 12.8 与 FP8 |
-| CUDA | 12.8.x | FA4 路径需 Hopper/数据中心 Blackwell |
+| NVIDIA 驱动 | >= 575.57.08（Hopper/Blackwell 推荐 >= 580.xx） | 支持 CUDA 12.9 与 FP8 |
+| CUDA | 12.9.x | FA4 路径需 Hopper/数据中心 Blackwell |
 | Docker | >= 24.0 | 容器运行时 |
 | NVIDIA Container Toolkit | >= 1.15.0 | GPU 透传 |
 | 网络 | 稳定（高速） | 首次下载权重约 60–90GB |
@@ -486,7 +486,7 @@ curl http://localhost:8000/health | jq '.memory_allocated_gb, .memory_reserved_g
 docker logs vdn-h3
 
 # 检查 GPU 可用性
-docker run --rm --gpus all nvidia/cuda:12.8.1-base-ubuntu22.04 nvidia-smi
+docker run --rm --gpus all nvidia/cuda:12.9.1-base-ubuntu22.04 nvidia-smi
 ```
 
 ### 显存不足（OOM）

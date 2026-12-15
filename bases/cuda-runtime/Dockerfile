@@ -1,9 +1,9 @@
 # =============================================================================
 # Base: CUDA runtime with minimal system tools
-# Stack: CUDA 12.8 + cuDNN (Ubuntu 22.04)
+# Stack: CUDA 12.9 + cuDNN (Ubuntu 22.04)
 # =============================================================================
 
-ARG CUDA_IMAGE_TAG=12.8.1-cudnn-devel-ubuntu22.04
+ARG CUDA_IMAGE_TAG=12.9.1-cudnn-devel-ubuntu22.04
 FROM nvidia/cuda:${CUDA_IMAGE_TAG}
 
 ENV DEBIAN_FRONTEND=noninteractive \

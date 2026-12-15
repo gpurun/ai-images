@@ -1,17 +1,17 @@
 # =============================================================================
 # Engine: ComfyUI (>= 0.30.0) — video/image workflows
-# FROM python-ml base (Python 3.12 + PyTorch cu128 already installed)
+# FROM python-ml base (Python 3.12 + PyTorch cu129 already installed)
 # CRITICAL: Force-reinstall torch trio after ComfyUI deps to prevent ABI breaks
 # =============================================================================
 
-ARG BASE_IMAGE=base/python-ml:cu128-py312-torch2.7
+ARG BASE_IMAGE=base/python-ml:cu129-py312-torch2.8
 FROM ${BASE_IMAGE}
 
-ARG COMFYUI_REF=v0.37.0
-ARG TORCH_VERSION=2.7.0
-ARG TORCHVISION_VERSION=0.22.0
-ARG TORCHAUDIO_VERSION=2.7.0
-ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cu128
+ARG COMFYUI_REF=v0.49.0
+ARG TORCH_VERSION=2.8.0
+ARG TORCHVISION_VERSION=0.23.0
+ARG TORCHAUDIO_VERSION=2.8.0
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cu129
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -33,15 +33,15 @@ RUN git clone --depth 1 --branch "${COMFYUI_REF}" \
 # CRITICAL: Force-reinstall pinned torch trio to prevent ABI mismatches from transitive deps
 # Any ComfyUI or custom node dependency that pulls torch/torchaudio from PyPI will break
 RUN python -m pip install --force-reinstall --no-deps \
-        torch==${TORCH_VERSION}+cu128 \
-        torchvision==${TORCHVISION_VERSION}+cu128 \
-        torchaudio==${TORCHAUDIO_VERSION}+cu128 \
+        torch==${TORCH_VERSION}+cu129 \
+        torchvision==${TORCHVISION_VERSION}+cu129 \
+        torchaudio==${TORCHAUDIO_VERSION}+cu129 \
         --index-url ${TORCH_INDEX_URL}
 
 # Smoke test: verify torch/torchaudio ABI compatibility + critical ComfyUI import path
 # Import to audio_vae level (execution → latent_preview → sd → audio_vae → torchaudio)
 # without triggering CUDA initialization
-RUN python -c "import torch, torchaudio; assert 'cu128' in torch.__version__; import sys; sys.path.insert(0, '/opt/ComfyUI'); from comfy.latent_formats import SD15, LatentFormat; print('✓ smoke ok:', torch.__version__, torchaudio.__version__)"
+RUN python -c "import torch, torchaudio; assert 'cu129' in torch.__version__; import sys; sys.path.insert(0, '/opt/ComfyUI'); from comfy.latent_formats import SD15, LatentFormat; print('✓ smoke ok:', torch.__version__, torchaudio.__version__)"
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh

@@ -1,9 +1,9 @@
 # =============================================================================
 # Engine: vLLM inference server
-# FROM python-ml base (Python 3.12 + PyTorch cu128)
+# FROM python-ml base (Python 3.12 + PyTorch cu129)
 # =============================================================================
 
-ARG BASE_IMAGE=base/python-ml:cu128-py312
+ARG BASE_IMAGE=base/python-ml:cu129-py312-torch2.8
 FROM ${BASE_IMAGE}
 
 ARG VLLM_VERSION=0.8.5

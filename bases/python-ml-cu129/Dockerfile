@@ -3,7 +3,7 @@
 # Dedicated base for VDN-H3 and other models requiring torch 2.13+/cu129
 # =============================================================================
 
-ARG BASE_IMAGE=base/cuda-runtime:cu128
+ARG BASE_IMAGE=base/cuda-runtime:cu129
 FROM ${BASE_IMAGE}
 
 ARG PYTHON_VERSION=3.12

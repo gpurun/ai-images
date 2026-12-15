@@ -45,8 +45,8 @@ FP8 权重约 `340 ~ 350 GiB`。
 | 项目 | 推荐版本 | 说明 |
 |---|---|---|
 | 操作系统 | Ubuntu 22.04 LTS / 24.04 LTS | 经生产环境验证较多 |
-| NVIDIA 驱动 | >= 535.129.03（推荐 >= 550.xx） | 支持 CUDA 12.8 及 FP8 KV Cache |
-| CUDA | 12.8.x | 基于 `nvidia/cuda:12.8.1-cudnn-devel-ubuntu22.04` 构建 |
+| NVIDIA 驱动 | >= 575.57.08（推荐 >= 580.xx） | 支持 CUDA 12.9 及 FP8 KV Cache |
+| CUDA | 12.9.x | 基于 `nvidia/cuda:12.9.1-cudnn-devel-ubuntu22.04` 构建 |
 | Docker | >= 24.0 | 推荐最新版 |
 | NVIDIA Container Toolkit | >= 1.15.0 | GPU 透传 |
 | 网络 | 稳定（高速） | 首次下载模型约 350GB |

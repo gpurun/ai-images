@@ -228,7 +228,7 @@ base/ollama (独立) →  engine/ollama (FROM ollama/ollama，不依赖 python-m
 各层 `Dockerfile` 通过 `ARG BASE_IMAGE` 引用父层：
 
 ```dockerfile
-ARG BASE_IMAGE=base/python-ml:cu128-py312
+ARG BASE_IMAGE=base/python-ml:cu129-py312-torch2.8
 FROM ${BASE_IMAGE}
 ```
 

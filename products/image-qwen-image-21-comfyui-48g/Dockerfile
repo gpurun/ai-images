@@ -3,7 +3,7 @@
 # Full BF16, native 2K resolution
 # =============================================================================
 
-ARG BASE_IMAGE=engine/comfyui:v0.37.0
+ARG BASE_IMAGE=engine/comfyui:v0.49.0-torch2.8
 FROM ${BASE_IMAGE}
 
 ENV VARIANT=48g \

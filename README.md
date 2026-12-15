@@ -6,8 +6,9 @@
 
 ```
 ├── bases/                  # 基础镜像层
-│   ├── cuda-runtime/       # CUDA 12.8 + cuDNN 运行时
-│   └── python-ml/          # Python 3.12 + PyTorch 2.6 cu128
+│   ├── cuda-runtime/       # CUDA 12.9 + cuDNN 运行时
+│   ├── python-ml/          # Python 3.12 + PyTorch 2.8.0 cu129
+│   └── python-ml-cu129/    # Python 3.12 + PyTorch 2.13.0 cu129 (VDN)
 │
 ├── engines/                # 推理引擎
 │   ├── comfyui/            # ComfyUI >= 0.30.0 (图像/视频工作流)
@@ -31,9 +32,9 @@
 
 ### 固定版本
 - **Python**: 3.12
-- **CUDA**: 12.8.1 (cudnn-devel-ubuntu22.04)
-- **PyTorch**: 2.6.0+cu128
-- **ComfyUI**: v0.37.0 (原生 MiniMax-H3 节点支持)
+- **CUDA**: 12.9.1 (cudnn-devel-ubuntu22.04)
+- **PyTorch**: 2.8.0+cu129（通用基座）；2.13.0+cu129（VDN 专用基座）
+- **ComfyUI**: v0.49.0 (原生 MiniMax-H3 节点支持)
 
 ### 推理引擎版本
 - **vLLM**: 0.8.5
@@ -84,8 +85,8 @@ export IMAGE_REGISTRY=ghcr.io/gpurun
 
 ### 本地开发标签
 设置 `IMAGE_REGISTRY=` (空值) 使用本地短标签：
-- `base/cuda-runtime:cu128`
-- `engine/comfyui:v0.37.0`
+- `base/cuda-runtime:cu129`
+- `engine/comfyui:v0.49.0-torch2.8`
 - `product/video-minimax-h3-singularity:v1`
 
 ## 🖥️ GPU 卡型、数量与环境要求汇总
@@ -110,8 +111,8 @@ export IMAGE_REGISTRY=ghcr.io/gpurun
 | 项目 | 要求 |
 |---|---|
 | 操作系统 | Ubuntu 22.04 LTS / 24.04 LTS |
-| NVIDIA 驱动 | >= 535.129.03（强烈推荐 >= 550.xx） |
-| CUDA | 12.8.x（镜像基于 `nvidia/cuda:12.8.1-cudnn-devel-ubuntu22.04`） |
+| NVIDIA 驱动 | >= 575.57.08（强烈推荐 >= 580.xx） |
+| CUDA | 12.9.x（镜像基于 `nvidia/cuda:12.9.1-cudnn-devel-ubuntu22.04`） |
 | Docker | >= 24.0 |
 | NVIDIA Container Toolkit | >= 1.15.0 |
 | CPU | 8–32 核（超大模型建议 32 核+） |
@@ -126,7 +127,7 @@ export IMAGE_REGISTRY=ghcr.io/gpurun
 
 | 层级 | 路径 | 构建环境要求 | 运行硬件说明 |
 |---|---|---|---|
-| 基础镜像 | `bases/cuda-runtime`、`bases/python-ml`、`bases/python-ml-cu129` | CPU x86_64、>= 20GB 磁盘、无需 GPU | 运行时需与目标 GPU 匹配的 NVIDIA 驱动（>= 535.xx） |
+| 基础镜像 | `bases/cuda-runtime`、`bases/python-ml`、`bases/python-ml-cu129` | CPU x86_64、>= 20GB 磁盘、无需 GPU | 运行时需与目标 GPU 匹配的 NVIDIA 驱动（>= 575.57.08） |
 | 引擎镜像 | `engines/llm`（SGLang/vLLM/Ollama）、`engines/comfyui`、`engines/diffusers-api`、`engines/vdn-serve` | 同上 + >= 60GB 磁盘（源码编译内核时更耗时） | 按所部署模型的卡型/数量要求执行（见上方汇总表） |
 
 ## 🎬 产品镜像：MiniMax H3 Singularity
@@ -268,7 +269,7 @@ docker run -d --gpus all -p 8188:8188 \
 
 ```bash
 # 示例：升级 PyTorch
-TORCH_VERSION=2.6.1
+TORCH_VERSION=2.8.0
 
 # 示例：切换 ComfyUI 版本
 COMFYUI_REF=main

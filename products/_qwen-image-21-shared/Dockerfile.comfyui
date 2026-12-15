@@ -4,7 +4,7 @@
 # Requires: ComfyUI-GGUF for 24g quantized path (if using GGUF models)
 # =============================================================================
 
-ARG BASE_IMAGE=engine/comfyui:v0.37.0
+ARG BASE_IMAGE=engine/comfyui:v0.49.0-torch2.8
 FROM ${BASE_IMAGE}
 
 ARG VARIANT=4090-24g

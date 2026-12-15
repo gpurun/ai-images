@@ -4,7 +4,7 @@
 # Endpoints: /generate (t2i), /edit, /health
 # =============================================================================
 
-ARG BASE_IMAGE=base/python-ml:cu128-py312
+ARG BASE_IMAGE=base/python-ml:cu129-py312-torch2.8
 FROM ${BASE_IMAGE}
 
 # Diffusers + FastAPI + Qwen-Image-2.1 dependencies

@@ -6,7 +6,7 @@
 
 - **Hugging Face**: [WarmBloodAban/Minimax-h3_Singularity](https://huggingface.co/WarmBloodAban/Minimax-h3_Singularity)
 - **类型**: MiniMax-H3 扩散变换器社区微调
-- **引擎**: ComfyUI v0.37.0 (原生 MiniMax H3 节点)
+- **引擎**: ComfyUI v0.49.0 (原生 MiniMax H3 节点)
 - **任务**: T2V, I2V, Ref2V, V2V
 
 ## 🚀 快速启动
@@ -183,8 +183,8 @@ Singularity 仓库当前以 Ref2V 为主。如需 **T2V/I2V** (FL2VA) 能力，�
 | 项目 | 推荐版本 | 说明 |
 |---|---|---|
 | 操作系统 | Ubuntu 22.04 LTS / 24.04 LTS | Linux 环境最佳 |
-| NVIDIA 驱动 | >= 535.129.03（推荐 >= 550.xx） | 支持 CUDA 12.8 |
-| CUDA | 12.8.x | 镜像基于 CUDA 12.8 运行时 |
+| NVIDIA 驱动 | >= 575.57.08（推荐 >= 580.xx） | 支持 CUDA 12.9 |
+| CUDA | 12.9.x | 镜像基于 CUDA 12.9 运行时 |
 | Docker | >= 24.0 | 容器运行时 |
 | NVIDIA Container Toolkit | >= 1.15.0 | GPU 透传 |
 | 网络 | 稳定 | 首次拉取模型较多 |
@@ -231,7 +231,7 @@ curl -f http://localhost:8188/system_stats
 docker logs minimax-h3
 
 # 检查 GPU 可用性
-docker run --rm --gpus all nvidia/cuda:12.8.1-base-ubuntu22.04 nvidia-smi
+docker run --rm --gpus all nvidia/cuda:12.9.1-base-ubuntu22.04 nvidia-smi
 ```
 
 ### 权重下载慢或失败

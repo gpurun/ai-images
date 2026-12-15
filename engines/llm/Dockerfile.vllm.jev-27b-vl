@@ -3,7 +3,7 @@
 # Requires a vLLM development build: qwen3_8/qwen3_5-class architectures, LoRA on lm_head,
 # --logprobs-mode processed_logprobs and logprob_token_ids (used by serve_decide.py).
 # Same stack as Dockerfile.vllm.jev-9b; kept per-model for the engines/llm:<engine>-<model>-<tag> tag scheme.
-ARG CUDA_VERSION=12.8.1
+ARG CUDA_VERSION=12.9.1
 ARG BASE_IMAGE=nvidia/cuda:${CUDA_VERSION}-cudnn-devel-ubuntu22.04
 FROM ${BASE_IMAGE}
 
@@ -30,9 +30,9 @@ RUN add-apt-repository ppa:deadsnakes/ppa -y && \
 
 RUN pip install --upgrade pip setuptools wheel ninja packaging
 
-RUN pip install --no-cache-dir torch==2.8.0 torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
+RUN pip install --no-cache-dir torch==2.8.0 torchvision torchaudio --index-url https://download.pytorch.org/whl/cu129
 
-RUN pip install --no-cache-dir "vllm[all] @ git+https://github.com/vllm-project/vllm.git@main" --extra-index-url https://download.pytorch.org/whl/cu128
+RUN pip install --no-cache-dir "vllm[all] @ git+https://github.com/vllm-project/vllm.git@main" --extra-index-url https://download.pytorch.org/whl/cu129
 
 RUN pip install --no-cache-dir "transformers>=4.56.0" "accelerate>=1.10.0" "safetensors>=0.6.2" "huggingface_hub>=0.35.0" "flashinfer-python>=0.4.0" "xgrammar>=0.1.23" "compressed-tensors>=0.11.0" "einops>=0.8.1" "requests>=2.31.0" || true
 

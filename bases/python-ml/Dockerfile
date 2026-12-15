@@ -1,17 +1,17 @@
 # =============================================================================
-# Base: Python 3.12 + PyTorch 2.7.0 (cu128) on CUDA runtime
+# Base: Python 3.12 + PyTorch 2.8.0 (cu129) on CUDA runtime
 # Layer-cache friendly: system packages -> Python -> torch (heavy, rare change)
 # CRITICAL: torch/torchvision/torchaudio must be ABI-compatible (same versions)
 # =============================================================================
 
-ARG BASE_IMAGE=base/cuda-runtime:cu128
+ARG BASE_IMAGE=base/cuda-runtime:cu129
 FROM ${BASE_IMAGE}
 
 ARG PYTHON_VERSION=3.12
-ARG TORCH_VERSION=2.7.0
-ARG TORCHVISION_VERSION=0.22.0
-ARG TORCHAUDIO_VERSION=2.7.0
-ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cu128
+ARG TORCH_VERSION=2.8.0
+ARG TORCHVISION_VERSION=0.23.0
+ARG TORCHAUDIO_VERSION=2.8.0
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cu129
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -37,12 +37,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean
 
-# --- PyTorch 2.7.0 + torchvision 0.22.0 + torchaudio 2.7.0 (ABI-compatible trio) ---
-# Install pinned versions from cu128 index to prevent ABI mismatches
+# --- PyTorch 2.8.0 + torchvision 0.23.0 + torchaudio 2.8.0 (ABI-compatible trio) ---
+# Install pinned versions from cu129 index to prevent ABI mismatches
 RUN python -m pip install \
-        torch==${TORCH_VERSION}+cu128 \
-        torchvision==${TORCHVISION_VERSION}+cu128 \
-        torchaudio==${TORCHAUDIO_VERSION}+cu128 \
+        torch==${TORCH_VERSION}+cu129 \
+        torchvision==${TORCHVISION_VERSION}+cu129 \
+        torchaudio==${TORCHAUDIO_VERSION}+cu129 \
         --index-url ${TORCH_INDEX_URL}
 
 WORKDIR /workspace

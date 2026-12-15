@@ -22,8 +22,8 @@
 | 项目 | 推荐版本 | 说明 |
 |---|---|---|
 | 操作系统 | Ubuntu 22.04 LTS / 24.04 LTS | Linux 环境最佳 |
-| NVIDIA 驱动 | >= 535.129.03（RTX 5090 需 >= 570.xx） | Blackwell 需更新驱动 |
-| CUDA | 12.8.x | 镜像基于 CUDA 12.8 构建 |
+| NVIDIA 驱动 | >= 575.57.08（RTX 5090 推荐 >= 580.xx） | Blackwell 需更新驱动 |
+| CUDA | 12.9.x | 镜像基于 CUDA 12.9 构建 |
 | Docker | >= 24.0 | 容器运行时 |
 | NVIDIA Container Toolkit | >= 1.15.0 | GPU 透传 |
 

@@ -61,8 +61,8 @@
 | 项目 | 推荐版本 | 说明 |
 |---|---|---|
 | 操作系统 | Ubuntu 22.04 LTS / 24.04 LTS | Linux 环境最佳 |
-| NVIDIA 驱动 | >= 535.129.03（RTX 5090 需 >= 570.xx） | 支持 CUDA 12.8；RTX 5090 为 Blackwell 需更新驱动 |
-| CUDA | 12.8.x | 镜像基于 CUDA 12.8 构建 |
+| NVIDIA 驱动 | >= 575.57.08（RTX 5090 推荐 >= 580.xx） | 支持 CUDA 12.9；RTX 5090 为 Blackwell 需更新驱动 |
+| CUDA | 12.9.x | 镜像基于 CUDA 12.9 构建 |
 | Docker | >= 24.0 | 容器运行时 |
 | NVIDIA Container Toolkit | >= 1.15.0 | GPU 透传 |
 | 网络 | 稳定 | 首次启动自动下载权重约 20–50GB |
@@ -322,7 +322,7 @@ img.save("output.png")
 docker logs qwen-image-4090
 
 # 检查 GPU 可用性
-docker run --rm --gpus all nvidia/cuda:12.8.1-base-ubuntu22.04 nvidia-smi
+docker run --rm --gpus all nvidia/cuda:12.9.1-base-ubuntu22.04 nvidia-smi
 ```
 
 ### 显存不足 (OOM)
