@@ -64,3 +64,13 @@ tmp/
 .env
 .env.local
 *.secret
+
+# Allow product-worker Python packages named models/ and output/
+!products/workflow-worker/worker/models/
+!products/workflow-worker/worker/models/**
+!products/workflow-worker/worker/output/
+!products/workflow-worker/worker/output/**
+
+products/workflow-worker/**/__pycache__/
+products/workflow-worker/**/*.py[cod]
+products/workflow-worker/.pytest_cache/

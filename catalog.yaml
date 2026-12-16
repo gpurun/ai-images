@@ -178,6 +178,55 @@ products:
       companion_models: https://huggingface.co/Comfy-Org/MiniMax-H3
       comfyui: https://github.com/comfyanonymous/ComfyUI
 
+
+  - name: workflow-worker
+    # Alias: product-worker
+    path: products/workflow-worker
+    tier: product
+    image: ghcr.io/gpurun/product/workflow-worker:v1
+    description: >
+      Generic ComfyUI workflow executor (product-worker). Downloads workflow
+      bundles and models via apps/gpus external API (HF→ModelScope→OSS),
+      runs on local ComfyUI v0.49.0, uploads results and callbacks.
+      No price/payment logic in the image.
+    category: workflow-execution
+    engine: comfyui
+    depends_on:
+      - comfyui
+    ports:
+      - 8080
+      - 8188
+    volumes:
+      - /models
+      - /output
+      - /input
+      - /var/lib/worker/models
+      - /var/lib/worker/bundles
+    environment:
+      WORKER_API_PORT: 8080
+      COMFYUI_PORT: 8188
+      WEIGHTS_ROOT: /models
+      MODEL_SOURCE_ORDER: hf,modelscope,oss
+      GPUS_EXTERNAL_API_BASE: ""
+      WORKER_CREDENTIAL: ""
+      JOB_TOKEN_HMAC_SECRET: ""
+    resources:
+      gpu: required
+      vram_min_gb: 24
+    quickstart: |
+      docker run -d \
+        --name workflow-worker \
+        --gpus all \
+        -p 8080:8080 \
+        -v $(pwd)/models:/models \
+        -v $(pwd)/output:/output \
+        -e GPUS_EXTERNAL_API_BASE=https://gpus.example.internal \
+        -e WORKER_CREDENTIAL=... \
+        -e JOB_TOKEN_HMAC_SECRET=... \
+        ghcr.io/gpurun/product/workflow-worker:v1
+    links:
+      comfyui: https://github.com/comfyanonymous/ComfyUI
+
   # Qwen-Image-2.1 产品系列: 2 runtimes × 3 VRAM SKUs = 6 products
   
   - name: image-qwen-image-21-diffusers-4090-24g

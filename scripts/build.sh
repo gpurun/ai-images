@@ -207,6 +207,15 @@ build_products() {
     "${PRODUCT_VIDEO_MINIMAX_H3_SINGULARITY_TAG}" \
     "${comfyui_image}"
 
+  
+  # workflow-worker (product-worker) — generic dynamic workflow executor
+  build_image \
+    "products/workflow-worker" \
+    "product" \
+    "workflow-worker" \
+    "${PRODUCT_WORKFLOW_WORKER_TAG}" \
+    "${comfyui_image}"
+
   # Qwen-Image-2.1 Diffusers products
   build_image \
     "products/image-qwen-image-21-diffusers-4090-24g" \
@@ -317,6 +326,12 @@ build_single() {
       local comfy
       [[ -n "${IMAGE_REGISTRY}" ]] && comfy="${IMAGE_REGISTRY}/engine/comfyui:${COMFYUI_TAG}" || comfy="engine/comfyui:${COMFYUI_TAG}"
       build_image "products/video-minimax-h3-singularity" "product" "video-minimax-h3-singularity" "${PRODUCT_VIDEO_MINIMAX_H3_SINGULARITY_TAG}" "${comfy}"
+      ;;
+
+    products/workflow-worker|product-worker)
+      local comfy
+      [[ -n "${IMAGE_REGISTRY}" ]] && comfy="${IMAGE_REGISTRY}/engine/comfyui:${COMFYUI_TAG}" || comfy="engine/comfyui:${COMFYUI_TAG}"
+      build_image "products/workflow-worker" "product" "workflow-worker" "${PRODUCT_WORKFLOW_WORKER_TAG}" "${comfy}"
       ;;
     engines/diffusers-api)
       local py_ml

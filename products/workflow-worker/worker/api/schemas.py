@@ -1,0 +1,178 @@
+"""Pydantic schemas for the internal Worker API.
+
+Explicitly forbids price/payment fields on job tokens and create payloads.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from enum import Enum
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+FORBIDDEN_JOB_FIELDS = frozenset(
+    {
+        "amount",
+        "price",
+        "currency",
+        "refund",
+        "quote_id",
+        "payment_token",
+        "billing",
+        "unit_price",
+        "total_price",
+    }
+)
+
+
+class JobStatus(str, Enum):
+    queued = "queued"
+    downloading_workflow = "downloading_workflow"
+    downloading_models = "downloading_models"
+    running = "running"
+    uploading = "uploading"
+    succeeded = "succeeded"
+    failed = "failed"
+    cancelled = "cancelled"
+
+
+class OutputSpec(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    scheme: str = Field(
+        default="presigned_put",
+        description="Upload scheme, e.g. presigned_put",
+    )
+    url: str | None = None
+    result_path: str | None = None
+
+
+class JobCreate(BaseModel):
+    """Signed job create payload. Must not contain price/payment fields."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    job_id: str
+    run_id: str
+    workflow_id: str
+    workflow_version: str
+    workflow_ref: str = Field(
+        description="Logical reference; download URLs come from external API"
+    )
+    params: dict[str, Any] = Field(default_factory=dict)
+    output: OutputSpec | dict[str, Any] = Field(default_factory=dict)
+    timeout_seconds: int = Field(default=900, ge=1)
+    callback_url: str | None = None
+    token: str = Field(description="HMAC-signed job token")
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_forbidden_fields(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            hit = sorted(FORBIDDEN_JOB_FIELDS.intersection(data.keys()))
+            if hit:
+                raise ValueError(
+                    f"job payload must not include price/payment fields: {', '.join(hit)}"
+                )
+        return data
+
+
+class JobTokenClaims(BaseModel):
+    """Claims embedded in the HMAC job token. No money fields allowed."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    job_id: str
+    run_id: str
+    workflow_id: str
+    workflow_version: str
+    exp: int | None = None
+    iat: int | None = None
+    nonce: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_forbidden_fields(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            hit = sorted(FORBIDDEN_JOB_FIELDS.intersection(data.keys()))
+            if hit:
+                raise ValueError(
+                    f"job token must not include price/payment fields: {', '.join(hit)}"
+                )
+        return data
+
+
+class JobError(BaseModel):
+    code: str
+    message: str
+    stage: str | None = None
+    details: Any = None
+
+
+class JobRecord(BaseModel):
+    job_id: str
+    run_id: str
+    workflow_id: str
+    workflow_version: str
+    status: JobStatus
+    stage: str | None = None
+    error: JobError | None = None
+    output: dict[str, Any] | None = None
+    created_at: datetime
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+    comfy_prompt_id: str | None = None
+
+
+class JobCreateResponse(BaseModel):
+    job_id: str
+    status: JobStatus
+
+
+class WorkflowSyncRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    workflow_id: str
+    version: str
+    workflow_ref: str | None = None
+    sha256: str | None = None
+
+
+class WorkflowSyncResponse(BaseModel):
+    workflow_id: str
+    version: str
+    local_path: str
+    cached: bool
+    sha256: str | None = None
+
+
+class HealthResponse(BaseModel):
+    status: str
+    comfyui_ready: bool
+    cache_writable: bool
+    version: str
+
+
+class CallbackPayload(BaseModel):
+    """Payload posted to apps/gpus callback endpoint."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    job_id: str
+    run_id: str
+    status: str
+    stage: str | None = None
+    error: JobError | None = None
+    output: dict[str, Any] | None = None
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+    metrics: dict[str, Any] | None = None
+
+    @field_validator("status")
+    @classmethod
+    def status_allowed(cls, value: str) -> str:
+        allowed = {"succeeded", "failed", "cancelled"}
+        if value not in allowed:
+            raise ValueError(f"callback status must be one of {sorted(allowed)}")
+        return value
