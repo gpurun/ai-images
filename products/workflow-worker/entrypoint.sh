@@ -75,6 +75,15 @@ export COMFYUI_LISTEN_HOST="${COMFY_HOST}"
 export COMFYUI_PORT="${COMFY_PORT}"
 link_models
 
+bootstrap_bound_workflow_if_needed() {
+  if [[ -z "${WORKFLOW_ID:-}" ]]; then
+    return 0
+  fi
+  export PYTHONPATH="/opt/worker:${PYTHONPATH:-}"
+  echo "==> bootstrapping bound workflow ${WORKFLOW_ID}@${WORKFLOW_VERSION:-1.0.0}"
+  python -m worker.bootstrap_template
+}
+
 case "${MODE}" in
   worker)
     start_comfy_bg
@@ -84,6 +93,7 @@ case "${MODE}" in
     exec python -m worker.main
     ;;
   serve|ui)
+    bootstrap_bound_workflow_if_needed
     cd "${COMFY_DIR}"
     exec python main.py --listen "${HOST}" --port "${COMFY_PORT}" "$@"
     ;;

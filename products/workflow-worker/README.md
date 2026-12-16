@@ -30,12 +30,12 @@ Generic ComfyUI execution product image. Same image as ComfyUI (`FROM engine/com
 ## Entrypoint modes
 
 - `worker` (default): start ComfyUI in background, then Worker API
-- `serve` / `ui`: ComfyUI only (debug)
+- `serve` / `ui`: ComfyUI only; if `WORKFLOW_ID` (+ optional `WORKFLOW_VERSION`) is set, bootstrap downloads the bound workflow/models via external API before starting ComfyUI
 - `bash`: shell
 
 ## Environment
 
-Key vars: `GPUS_EXTERNAL_API_BASE`, `WORKER_CREDENTIAL`, `JOB_TOKEN_HMAC_SECRET`, `MODEL_SOURCE_ORDER`.
+Key vars: `GPUS_EXTERNAL_API_BASE`, `WORKER_CREDENTIAL`, `JOB_TOKEN_HMAC_SECRET`, `MODEL_SOURCE_ORDER`, `WORKFLOW_ID`, `WORKFLOW_VERSION`.
 
 ## Tests (no GPU)
 

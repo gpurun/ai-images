@@ -114,6 +114,9 @@ class WorkflowFetcher:
             models = data.get("models")
             if isinstance(models, list):
                 return models
+            files = data.get("files")
+            if isinstance(files, list):
+                return files
         raise WorkflowFetchError("unexpected models manifest shape", details=data)
 
     async def ensure_bundle(
