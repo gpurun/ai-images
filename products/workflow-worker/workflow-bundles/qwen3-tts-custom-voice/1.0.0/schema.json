@@ -1,0 +1,115 @@
+{
+  "workflow_id": "V7WF_09_台词配音_Qwen3TTS",
+  "version": "1.0.0",
+  "title": "Qwen3-TTS 自定义音色配音",
+  "description": "使用 FB_Qwen3TTSCustomVoice 将文本合成为语音，保存为音频文件。支持音色、语言、风格指令、随机种子等参数。",
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "default": "这雨下了整整一夜，你还是来了。我等了你三年，今天必须把话说清楚。",
+      "description": "要合成的文字内容。",
+      "target": {
+        "node_id": "1",
+        "input": "text"
+      }
+    },
+    {
+      "name": "speaker",
+      "type": "string",
+      "default": "Vivian",
+      "description": "音色名称，需与节点支持列表一致。",
+      "target": {
+        "node_id": "1",
+        "input": "speaker"
+      }
+    },
+    {
+      "name": "model_choice",
+      "type": "string",
+      "default": "1.7B",
+      "description": "TTS 模型规格，如 1.7B。",
+      "target": {
+        "node_id": "1",
+        "input": "model_choice"
+      }
+    },
+    {
+      "name": "device",
+      "type": "string",
+      "default": "cuda",
+      "description": "推理设备，如 cuda/cpu。",
+      "target": {
+        "node_id": "1",
+        "input": "device"
+      }
+    },
+    {
+      "name": "precision",
+      "type": "string",
+      "default": "bf16",
+      "description": "推理/计算精度，如 float16、bf16。",
+      "target": {
+        "node_id": "1",
+        "input": "precision"
+      }
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "default": "Chinese",
+      "description": "文本语言，如 Chinese。",
+      "target": {
+        "node_id": "1",
+        "input": "language"
+      }
+    },
+    {
+      "name": "seed",
+      "type": "integer",
+      "default": 20261129,
+      "description": "随机种子，固定后可复现结果。Flux/H3 新版对应 noise_seed。",
+      "target": {
+        "node_id": "1",
+        "input": "seed"
+      }
+    },
+    {
+      "name": "instruct",
+      "type": "string",
+      "default": "",
+      "description": "额外的语气/风格指令。",
+      "target": {
+        "node_id": "1",
+        "input": "instruct"
+      }
+    },
+    {
+      "name": "max_new_tokens",
+      "type": "integer",
+      "default": 2048,
+      "description": "生成音频的最大 token 数。",
+      "target": {
+        "node_id": "1",
+        "input": "max_new_tokens"
+      }
+    },
+    {
+      "name": "filename_prefix",
+      "type": "string",
+      "default": "v7wf/tts",
+      "description": "输出文件名前缀。",
+      "target": {
+        "node_id": "2",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "音频文件，默认前缀 `v7wf/tts`。"
+    }
+  ]
+}

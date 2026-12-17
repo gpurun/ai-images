@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_12_多角色比脸",
+  "version": "1.0.0",
+  "bindings": {
+    "reference_face_1": {
+      "node_id": "1",
+      "input": "image"
+    },
+    "reference_face_2": {
+      "node_id": "2",
+      "input": "image"
+    },
+    "test_image": {
+      "node_id": "3",
+      "input": "image"
+    },
+    "names": {
+      "node_id": "5",
+      "input": "names"
+    },
+    "threshold": {
+      "node_id": "5",
+      "input": "threshold"
+    },
+    "max_frames": {
+      "node_id": "5",
+      "input": "max_frames"
+    },
+    "draw_preview": {
+      "node_id": "5",
+      "input": "draw_preview"
+    },
+    "report_prefix": {
+      "node_id": "5",
+      "input": "report_prefix"
+    },
+    "preview_prefix": {
+      "node_id": "6",
+      "input": "filename_prefix"
+    }
+  }
+}

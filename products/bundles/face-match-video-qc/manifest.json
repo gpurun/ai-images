@@ -1,0 +1,20 @@
+{
+  "workflow_id": "V7WF_07_比脸质检",
+  "version": "1.0.0",
+  "classification": "B",
+  "name": "V7WF_07_比脸质检",
+  "runtime": {
+    "image": "product/workflow-worker-wd261202:v0.1-wd261202",
+    "engine": "comfyui"
+  },
+  "files": {
+    "workflow": "workflow.json",
+    "models": "models.json",
+    "resources": "resources.json",
+    "schema": "schema.json",
+    "custom_nodes": "custom_nodes.txt",
+    "params": "params.json"
+  },
+  "slug": "face-match-video-qc",
+  "path": "products/bundles/face-match-video-qc"
+}

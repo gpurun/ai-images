@@ -1,0 +1,20 @@
+{
+  "workflow_id": "V7WF_15_出图_QwenImage",
+  "version": "1.0.0",
+  "classification": "A",
+  "name": "V7WF_15_出图_QwenImage",
+  "runtime": {
+    "image": "product/workflow-worker-wd261202:v0.1-wd261202",
+    "engine": "comfyui"
+  },
+  "files": {
+    "workflow": "workflow.json",
+    "models": "models.json",
+    "resources": "resources.json",
+    "schema": "schema.json",
+    "custom_nodes": "custom_nodes.txt",
+    "params": "params.json"
+  },
+  "slug": "qwen-image-txt2img",
+  "path": "products/bundles/qwen-image-txt2img"
+}

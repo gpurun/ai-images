@@ -1,0 +1,7 @@
+{
+  "kind": "service-params",
+  "runtime": "sglang",
+  "defaults": {"SGLANG_PORT": 30000, "TP_SIZE": 4, "EP_SIZE": 4, "CONTEXT_LENGTH": 1048576},
+  "api": {"base_url": "http://localhost:30000", "models": "/v1/models", "chat": "/v1/chat/completions"},
+  "example_params": {"model": "GLM-5.3-Flash", "messages": [{"role": "user", "content": "Summarize this release note."}], "temperature": 0.6}
+}

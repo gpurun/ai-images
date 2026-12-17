@@ -1,0 +1,15 @@
+{
+  "kind": "service-schema",
+  "inputs": {
+    "HF_TOKEN": {"type": "string", "default": "", "description": "Hugging Face token for gated downloads."},
+    "HF_ENDPOINT": {"type": "string", "default": "https://huggingface.co", "description": "Hugging Face endpoint or mirror."},
+    "AUTO_DOWNLOAD_WEIGHTS": {"type": "boolean", "default": false, "description": "Download OpenVDN/vdn-minimax-h3 on startup."},
+    "SERVE_MODE": {"type": "string", "enum": ["sglang", "diffusers"], "default": "sglang", "description": "Serving runtime."},
+    "NUM_GPUS": {"type": "integer", "default": 1, "description": "GPU count in SGLang mode."},
+    "QUANTIZATION": {"type": "string", "enum": ["fp8", "bf16"], "default": "fp8", "description": "Weight quantization."},
+    "OFFLOAD_DIT": {"type": "boolean", "default": false, "description": "Enable transformer offload in Diffusers mode."},
+    "MODELS_DIR": {"type": "string", "default": "./models", "description": "Host directory mounted at /models."},
+    "OUTPUT_DIR": {"type": "string", "default": "./output", "description": "Host directory mounted at /output."}
+  },
+  "outputs": {"type": "files", "path": "./output"}
+}

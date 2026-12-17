@@ -117,7 +117,7 @@ products:
     engine: comfyui
     depends_on:
       - comfyui
-    
+
     model:
       source: huggingface
       repo: WarmBloodAban/Minimax-h3_Singularity
@@ -129,22 +129,22 @@ products:
         - video-to-video
       default_checkpoint: Minimax-h3_Singularity_ref2va_v1.3_Pruned_w4a8.safetensors
       checkpoint_size_gb: 11.0
-      
+
       companions:
         - repo: Comfy-Org/MiniMax-H3
           files:
             - text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors
             - vae/minimax_h3_video_vae_fp16.safetensors
             - vae/minimax_h3_audio_vae_fp32.safetensors
-    
+
     ports:
       - 8188
-    
+
     volumes:
       - /models    # Model weights storage
       - /output    # Generated video output
       - /input     # Input images/videos
-    
+
     environment:
       COMFYUI_PORT: 8188
       WEIGHTS_ROOT: /models
@@ -152,14 +152,14 @@ products:
       DIFFUSION_FILE: Minimax-h3_Singularity_ref2va_v1.3_Pruned_w4a8.safetensors
       AUTO_DOWNLOAD_WEIGHTS: 0
       HF_TOKEN: ""  # Optional, for gated models
-    
+
     resources:
       gpu: required
       vram_min_gb: 24
       recommended:
         gpu: NVIDIA A100 / H100 / RTX 4090
         vram_gb: 40+
-    
+
     quickstart: |
       docker run -d \
         --name minimax-h3 \
@@ -170,9 +170,129 @@ products:
         -e AUTO_DOWNLOAD_WEIGHTS=1 \
         -e HF_TOKEN=your_token \
         ghcr.io/gpurun/product/video-minimax-h3-singularity:v1
-      
+
       # Access ComfyUI at http://localhost:8188
-    
+
+    links:
+      model_card: https://huggingface.co/WarmBloodAban/Minimax-h3_Singularity
+      companion_models: https://huggingface.co/Comfy-Org/MiniMax-H3
+      comfyui: https://github.com/comfyanonymous/ComfyUI
+
+
+
+  - name: workflow-worker-wd261202
+    tier: product
+    path: products/workflow-worker-wd261202
+    dockerfile: products/workflow-worker-wd261202/Dockerfile
+    image: ghcr.io/gpurun/product/workflow-worker-wd261202:v0.1-wd261202
+    version: "0.1.0"
+    description: "WD261202 workflow worker - ComfyUI worker with WD custom nodes and converted local bundles"
+    runtime: comfyui
+    capabilities:
+      - comfyui
+      - dynamic-loading
+      - job-runner
+      - wd261202
+    deploy:
+      type: k8s
+    model_source:
+      type: dynamic
+      strategy: local-bundle-or-apps-external-api
+      description: "Uses baked WD261202 workflow bundles by default; models can come from local cache or external APIs"
+    volumes:
+      model_cache: /var/lib/worker/models
+      workflow_cache: /var/lib/worker/bundles
+      comfyui_models: /opt/ComfyUI/models
+    ports:
+      worker: 8080
+      comfyui: 8188
+    env:
+      WORKER_API_PORT: "8080"
+      COMFYUI_PORT: "8188"
+      WORKFLOW_BUNDLE_LOCAL_DIR: /opt/worker/workflow-bundles
+      DATABASE_URL: sqlite+aiosqlite:////var/lib/worker/worker.db
+    tags:
+      - worker
+      - comfyui
+      - dynamic
+      - wd261202
+    example_command: |
+      docker run -d \
+        -p 8080:8080 \
+        -p 8188:8188 \
+        -e WORKFLOW_BUNDLE_LOCAL_DIR=/opt/worker/workflow-bundles \
+        -v /data/models:/models \
+        --name workflow-worker-wd261202 \
+        ghcr.io/gpurun/product/workflow-worker-wd261202:v0.1-wd261202
+
+  - name: video-minimax-h3-singularity
+    display_name: MiniMax H3 Singularity 视频生成
+    path: products/video-minimax-h3-singularity
+    tag: v1
+    image: ghcr.io/gpurun/product/video-minimax-h3-singularity:v1
+    description: |
+      MiniMax-H3 community fine-tune (WarmBloodAban) for text-to-video,
+      image-to-video, reference-to-video, and video-to-video generation.
+    category: video-generation
+    engine: comfyui
+    depends_on:
+      - comfyui
+
+    model:
+      source: huggingface
+      repo: WarmBloodAban/Minimax-h3_Singularity
+      type: diffusion-transformer
+      task:
+        - text-to-video
+        - image-to-video
+        - reference-to-video
+        - video-to-video
+      default_checkpoint: Minimax-h3_Singularity_ref2va_v1.3_Pruned_w4a8.safetensors
+      checkpoint_size_gb: 11.0
+
+      companions:
+        - repo: Comfy-Org/MiniMax-H3
+          files:
+            - text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors
+            - vae/minimax_h3_video_vae_fp16.safetensors
+            - vae/minimax_h3_audio_vae_fp32.safetensors
+
+    ports:
+      - 8188
+
+    volumes:
+      - /models    # Model weights storage
+      - /output    # Generated video output
+      - /input     # Input images/videos
+
+    environment:
+      COMFYUI_PORT: 8188
+      WEIGHTS_ROOT: /models
+      HF_REPO: WarmBloodAban/Minimax-h3_Singularity
+      DIFFUSION_FILE: Minimax-h3_Singularity_ref2va_v1.3_Pruned_w4a8.safetensors
+      AUTO_DOWNLOAD_WEIGHTS: 0
+      HF_TOKEN: ""  # Optional, for gated models
+
+    resources:
+      gpu: required
+      vram_min_gb: 24
+      recommended:
+        gpu: NVIDIA A100 / H100 / RTX 4090
+        vram_gb: 40+
+
+    quickstart: |
+      docker run -d \
+        --name minimax-h3 \
+        --gpus all \
+        -p 8188:8188 \
+        -v $(pwd)/models:/models \
+        -v $(pwd)/output:/output \
+        -e AUTO_DOWNLOAD_WEIGHTS=1 \
+        -e HF_TOKEN=your_token \
+        ghcr.io/gpurun/product/video-minimax-h3-singularity:v1
+
+      # Access ComfyUI at http://localhost:8188
+
     links:
       model_card: https://huggingface.co/WarmBloodAban/Minimax-h3_Singularity
       companion_models: https://huggingface.co/Comfy-Org/MiniMax-H3
@@ -228,7 +348,7 @@ products:
       comfyui: https://github.com/comfyanonymous/ComfyUI
 
   # Qwen-Image-2.1 产品系列: 2 runtimes × 3 VRAM SKUs = 6 products
-  
+
   - name: image-qwen-image-21-diffusers-4090-24g
     display_name: Qwen-Image-2.1 Diffusers API (4090 24GB)
     path: products/image-qwen-image-21-diffusers-4090-24g
@@ -482,14 +602,14 @@ products:
     image: ghcr.io/gpurun/product/video-vdn-minimax-h3:v1
     description: |
       OpenVDN VDN-H3 (Video DeltaNet on MiniMax-H3) hybrid-attention video generation.
-      Dual-mode serving: SGLang Diffusion (optimal multi-GPU, 6.9s on 8×B200) + 
+      Dual-mode serving: SGLang Diffusion (optimal multi-GPU, 6.9s on 8×B200) +
       Diffusers API (24GB single-GPU friendly with offload). T2VA/I2VA/FL2VA/L2VA/Ref2VA-like.
       PyTorch 2.13+cu129, FlashAttention 4 (optional, auto-fallback on Ampere/Ada/RTX 50).
     category: video-generation
     engine: vdn-serve
     depends_on:
       - vdn-serve
-    
+
     model:
       source: huggingface
       repo: OpenVDN/vdn-minimax-h3
@@ -501,23 +621,23 @@ products:
         - reference-to-video
       default_checkpoint: stage-dmd-step-250  # 8-step turbo (fastest)
       checkpoint_size_gb: 82.0
-      
+
       companions:
         - repo: MiniMaxAI/MiniMax-H3
           files:
             - h3-base/transformer  # 66GB bf16
             - h3-base/video_vae
             - h3-base/audio_vae
-    
+
     ports:
       - 30010  # SGLang Diffusion
       - 8000   # Diffusers HTTP API
-    
+
     volumes:
       - /models    # Model weights storage (~82GB)
       - /output    # Generated video output
       - /input     # Input images/videos
-    
+
     environment:
       SERVE_MODE: sglang  # sglang or diffusers
       NUM_GPUS: 1
@@ -528,7 +648,7 @@ products:
       OFFLOAD_DIT: 0
       AUTO_DOWNLOAD_WEIGHTS: 0
       HF_TOKEN: ""  # Optional
-    
+
     resources:
       gpu: required
       vram_min_gb: 24  # With Diffusers + offload
@@ -536,20 +656,20 @@ products:
         gpu: NVIDIA H200 / B200 / A100-80GB / RTX 5090
         vram_gb: 32+
         multi_gpu: 8×B200 for 6.9s denoising (production optimal)
-    
+
     quickstart: |
       # SGLang mode (multi-GPU optimal)
       docker run -d --gpus all -p 30010:30010 \
         -v $(pwd)/models:/models \
         -e SERVE_MODE=sglang -e NUM_GPUS=8 -e AUTO_DOWNLOAD_WEIGHTS=1 \
         ghcr.io/gpurun/product/video-vdn-minimax-h3:v1
-      
+
       # Diffusers mode (24GB single-GPU)
       docker run -d --gpus all -p 8000:8000 \
         -v $(pwd)/models:/models \
         -e SERVE_MODE=diffusers -e OFFLOAD_DIT=1 -e AUTO_DOWNLOAD_WEIGHTS=1 \
         ghcr.io/gpurun/product/video-vdn-minimax-h3:v1
-    
+
     links:
       model_card: https://huggingface.co/OpenVDN/vdn-minimax-h3
       code: https://github.com/OpenVDN/vdn-minimax-h3

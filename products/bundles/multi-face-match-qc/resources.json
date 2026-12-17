@@ -1,0 +1,19 @@
+{
+  "workflow_id": "V7WF_12_多角色比脸",
+  "version": "1.0.0",
+  "source_file": "V7WF_12_多角色比脸.api.json",
+  "category": "utility",
+  "gpu": "16GB+",
+  "timeout_seconds": 600,
+  "custom_nodes": [
+    "ComfyUI-MRV7QA"
+  ],
+  "class_types": [
+    "ImageBatch",
+    "LoadImage",
+    "MRFaceMatchMulti",
+    "PreviewAny",
+    "SaveImage"
+  ],
+  "notes": "Converted from WD261202; verify model sources/sha256 and runtime compatibility before production."
+}

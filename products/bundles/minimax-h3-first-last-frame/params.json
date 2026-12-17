@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_06_首尾帧_H3",
+  "version": "1.0.0",
+  "bindings": {
+    "prompt": {
+      "node_id": "22",
+      "input": "prompt"
+    },
+    "first_frame": {
+      "node_id": "40",
+      "input": "image"
+    },
+    "last_frame": {
+      "node_id": "41",
+      "input": "image"
+    },
+    "width": {
+      "node_id": "22",
+      "input": "width"
+    },
+    "height": {
+      "node_id": "22",
+      "input": "height"
+    },
+    "length": {
+      "node_id": "22",
+      "input": "length"
+    },
+    "seed": {
+      "node_id": "11",
+      "input": "noise_seed"
+    },
+    "steps": {
+      "node_id": "14",
+      "input": "steps"
+    },
+    "scheduler": {
+      "node_id": "14",
+      "input": "scheduler"
+    },
+    "denoise": {
+      "node_id": "14",
+      "input": "denoise"
+    },
+    "sampler": {
+      "node_id": "13",
+      "input": "sampler_name"
+    },
+    "fps": {
+      "node_id": "9",
+      "input": "fps"
+    },
+    "filename_prefix": {
+      "node_id": "10",
+      "input": "filename_prefix"
+    }
+  }
+}

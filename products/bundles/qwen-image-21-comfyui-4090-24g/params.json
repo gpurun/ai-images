@@ -1,0 +1,7 @@
+{
+  "kind": "service-params",
+  "runtime": "comfyui",
+  "defaults": {"COMFYUI_PORT": 8188, "AUTO_DOWNLOAD_WEIGHTS": 0},
+  "api": {"base_url": "http://localhost:8188", "ui": "/", "health": "/system_stats", "submit": "/prompt", "query": "/history/{prompt_id}", "workflow_required": true},
+  "example_params": {"prompt": "a cat on grass, high detail", "width": 1024, "height": 1024, "steps": 28, "cfg": 7.0}
+}

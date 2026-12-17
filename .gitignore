@@ -74,3 +74,14 @@ tmp/
 products/workflow-worker/**/__pycache__/
 products/workflow-worker/**/*.py[cod]
 products/workflow-worker/.pytest_cache/
+
+# Python/uv local envs
+.venv/
+**/.venv/
+.python-version
+
+# Local worker runtime data
+products/workflow-worker/.local/
+
+# WD261202 raw backup (do not commit)
+WD261202/

@@ -1,0 +1,14 @@
+{
+  "kind": "service-model-list",
+  "models": [
+    {
+      "name": "qwen3-8b",
+      "repo": "Qwen/Qwen3-8B",
+      "revision": "main",
+      "files": ["**/*"],
+      "target": "/root/.cache/huggingface",
+      "sha256": null,
+      "required": true
+    }
+  ]
+}

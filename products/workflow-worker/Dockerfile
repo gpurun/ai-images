@@ -14,8 +14,10 @@ ENV WORKER_API_PORT=8080 \
     COMFYUI_LISTEN_HOST=127.0.0.1 \
     MODEL_CACHE_DIR=/var/lib/worker/models \
     WORKFLOW_BUNDLE_CACHE_DIR=/var/lib/worker/bundles \
+    WORKFLOW_BUNDLE_LOCAL_DIR= \
     WEIGHTS_ROOT=/models \
     MODEL_SOURCE_ORDER=hf,modelscope,oss \
+    DATABASE_URL=sqlite+aiosqlite:////var/lib/worker/worker.db \
     PYTHONPATH=/opt/worker \
     HF_HOME=/models/hf
 
@@ -24,6 +26,7 @@ RUN python -m pip install --no-cache-dir -r /tmp/workflow-worker-requirements.tx
     && rm -f /tmp/workflow-worker-requirements.txt
 
 COPY worker/ /opt/worker/worker/
+COPY workflow-bundles/ /opt/worker/workflow-bundles/
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh \
     && mkdir -p /models /output /input \

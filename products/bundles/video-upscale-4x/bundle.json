@@ -1,0 +1,10 @@
+{
+  "workflow_id": "V7WF_05_超分_4x",
+  "version": "1.0.0",
+  "workflow_file": "workflow.json",
+  "models_file": "models.json",
+  "resources_file": "resources.json",
+  "schema_file": "schema.json",
+  "custom_nodes_file": "custom_nodes.txt",
+  "readme_file": "README.md"
+}

@@ -1,0 +1,135 @@
+{
+  "workflow_id": "V7WF_15_出图_QwenImage",
+  "version": "1.0.0",
+  "title": "Qwen-Image 文生图",
+  "description": "标准 Qwen-Image KSampler 链路：UNETLoader + Qwen2.5-VL text encoder + VAE，输出图片。这是 A 类可直接动态加载的工作流。",
+  "inputs": [
+    {
+      "name": "prompt",
+      "type": "string",
+      "default": "%PROMPT%",
+      "description": "正向提示词/生成指令，替换工作流中的占位符或固定文本。",
+      "target": {
+        "node_id": "4",
+        "input": "text"
+      }
+    },
+    {
+      "name": "negative_prompt",
+      "type": "string",
+      "default": "",
+      "description": "负向提示词，用于排除不希望出现的内容。",
+      "target": {
+        "node_id": "5",
+        "input": "text"
+      }
+    },
+    {
+      "name": "width",
+      "type": "integer",
+      "default": 832,
+      "description": "输出宽度（像素）。Flux2 新版会同步更新 latent 与 scheduler。",
+      "target": {
+        "node_id": "6",
+        "input": "width"
+      }
+    },
+    {
+      "name": "height",
+      "type": "integer",
+      "default": 1216,
+      "description": "输出高度（像素）。Flux2 新版会同步更新 latent 与 scheduler。",
+      "target": {
+        "node_id": "6",
+        "input": "height"
+      }
+    },
+    {
+      "name": "batch_size",
+      "type": "integer",
+      "default": 1,
+      "description": "一次生成的图片数量。",
+      "target": {
+        "node_id": "6",
+        "input": "batch_size"
+      }
+    },
+    {
+      "name": "seed",
+      "type": "integer",
+      "default": 42,
+      "description": "随机种子，固定后可复现结果。Flux/H3 新版对应 noise_seed。",
+      "target": {
+        "node_id": "7",
+        "input": "seed"
+      }
+    },
+    {
+      "name": "steps",
+      "type": "integer",
+      "default": 25,
+      "description": "采样步数，越大越精细但更慢。",
+      "target": {
+        "node_id": "7",
+        "input": "steps"
+      }
+    },
+    {
+      "name": "cfg",
+      "type": "number",
+      "default": 2.5,
+      "description": "Classifier-Free Guidance 强度。",
+      "target": {
+        "node_id": "7",
+        "input": "cfg"
+      }
+    },
+    {
+      "name": "sampler",
+      "type": "string",
+      "default": "euler",
+      "description": "采样器名称，如 euler。",
+      "target": {
+        "node_id": "7",
+        "input": "sampler_name"
+      }
+    },
+    {
+      "name": "scheduler",
+      "type": "string",
+      "default": "simple",
+      "description": "调度器名称，如 simple。",
+      "target": {
+        "node_id": "7",
+        "input": "scheduler"
+      }
+    },
+    {
+      "name": "denoise",
+      "type": "number",
+      "default": 1.0,
+      "description": "去噪强度，1.0 表示完全重生成。",
+      "target": {
+        "node_id": "7",
+        "input": "denoise"
+      }
+    },
+    {
+      "name": "filename_prefix",
+      "type": "string",
+      "default": "v7wf/qwen",
+      "description": "输出文件名前缀。",
+      "target": {
+        "node_id": "9",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "图片文件，默认前缀 `v7wf/qwen`。"
+    }
+  ]
+}

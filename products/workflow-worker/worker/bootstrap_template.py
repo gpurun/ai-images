@@ -1,8 +1,10 @@
 """Bootstrap bound workflow for serve mode (image templates).
 
-When WORKFLOW_ID is set, download the workflow bundle and models via
-apps/gpus external API, then install the workflow JSON into ComfyUI
-user workflows so the UI can open it after start.
+When WORKFLOW_ID is set, download/load the workflow bundle and models, then install
+workflow JSON into ComfyUI user workflows so the UI can open it after start.
+
+Supports both external API mode (GPUS_EXTERNAL_API_BASE) and local bundle mode
+(WORKFLOW_BUNDLE_LOCAL_DIR).
 """
 
 from __future__ import annotations
@@ -35,20 +37,23 @@ async def bootstrap_bound_workflow(settings: Settings | None = None) -> Path | N
     if not workflow_id:
         logger.info("bootstrap: WORKFLOW_ID not set; skip")
         return None
-    if not settings.gpus_external_api_base:
+    if not settings.gpus_external_api_base and not settings.workflow_bundle_local_dir:
         raise RuntimeError(
-            "WORKFLOW_ID is set but GPUS_EXTERNAL_API_BASE is not configured"
+            "WORKFLOW_ID is set but neither GPUS_EXTERNAL_API_BASE nor WORKFLOW_BUNDLE_LOCAL_DIR is configured"
         )
 
     wf = WorkflowFetcher(settings)
     mf = ModelFetcher(settings)
     try:
-        logger.info("bootstrap: fetching workflow %s@%s", workflow_id, version)
-        loaded, _cached = await wf.ensure_bundle(workflow_id, version)
+        logger.info("bootstrap: loading workflow %s@%s", workflow_id, version)
+        loaded, cached = await wf.ensure_bundle(workflow_id, version)
 
         manifest = await wf.fetch_models_manifest(workflow_id, version)
+        if not manifest and loaded.models:
+            manifest = loaded.models
         specs = [parse_model_file_spec(raw) for raw in manifest if isinstance(raw, dict)]
         if specs:
+            logger.info("bootstrap: ensuring %s model(s) cached=%s", len(specs), cached)
             await mf.fetch_all(specs)
 
         out_dir = _comfy_workflows_dir(settings.comfy_dir)

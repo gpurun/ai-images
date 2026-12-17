@@ -1,0 +1,25 @@
+{
+  "workflow_id": "V7WF_01_出图_Flux2_9B",
+  "version": "1.0.0",
+  "source_file": "V7WF_01_出图_Flux2_9B.api.json",
+  "category": "image",
+  "gpu": "24GB+",
+  "timeout_seconds": 900,
+  "custom_nodes": [],
+  "class_types": [
+    "BasicGuider",
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "EmptyFlux2LatentImage",
+    "Flux2Scheduler",
+    "FluxGuidance",
+    "KSamplerSelect",
+    "RandomNoise",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+  ],
+  "notes": "Converted from WD261202; verify model sources/sha256 and runtime compatibility before production."
+}

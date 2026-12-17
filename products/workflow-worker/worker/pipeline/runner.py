@@ -6,9 +6,10 @@ Order is mandatory. Any stage failure stops execution and triggers a failed call
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 from datetime import datetime, timezone
-from typing import Any, Callable
+from typing import Any, Awaitable, Callable
 
 from worker.api.schemas import (
     CallbackPayload,
@@ -23,7 +24,7 @@ from worker.comfy.process import ComfyProcess
 from worker.config import Settings
 from worker.models.fetcher import ModelFetcher, parse_model_file_spec
 from worker.output.uploader import ResultUploader
-from worker.util.errors import StageError, WorkerError
+from worker.util.errors import StageError
 from worker.workflow.fetcher import WorkflowFetcher
 
 logger = logging.getLogger(__name__)
@@ -49,7 +50,8 @@ class JobRunner:
         comfy_process: ComfyProcess | None = None,
         uploader: ResultUploader | None = None,
         callback_client: CallbackClient | None = None,
-        on_update: Callable[[JobRecord], None] | None = None,
+        on_update: Callable[[JobRecord], None | Awaitable[None]] | None = None,
+        repo: Any = None,
     ) -> None:
         self.settings = settings
         self.workflow_fetcher = workflow_fetcher or WorkflowFetcher(settings)
@@ -59,11 +61,19 @@ class JobRunner:
         self.uploader = uploader or ResultUploader(settings)
         self.callback_client = callback_client or CallbackClient(settings)
         self.on_update = on_update
+        self._repo = repo
         self._semaphore = asyncio.Semaphore(settings.max_concurrent_jobs)
 
-    def _emit(self, record: JobRecord) -> None:
+    async def _emit(self, record: JobRecord) -> None:
+        if self._repo is not None:
+            try:
+                await self._repo.upsert(record)
+            except Exception:  # noqa: BLE001
+                logger.exception("failed to persist job state job_id=%s", record.job_id)
         if self.on_update:
-            self.on_update(record)
+            result = self.on_update(record)
+            if inspect.isawaitable(result):
+                await result
 
     async def run(self, job: JobCreate, record: JobRecord) -> JobRecord:
         async with self._semaphore:
@@ -76,7 +86,7 @@ class JobRunner:
             # 1) Download workflow via external API
             record.status = JobStatus.downloading_workflow
             record.stage = STAGE_WORKFLOW
-            self._emit(record)
+            await self._emit(record)
             loaded, _cached = await self.workflow_fetcher.ensure_bundle(
                 job.workflow_id, job.workflow_version
             )
@@ -92,7 +102,7 @@ class JobRunner:
             # 2) Download models via external API (prefer API manifest over bundle)
             record.status = JobStatus.downloading_models
             record.stage = STAGE_MODEL
-            self._emit(record)
+            await self._emit(record)
             manifest = await self.workflow_fetcher.fetch_models_manifest(
                 job.workflow_id, job.workflow_version
             )
@@ -112,10 +122,12 @@ class JobRunner:
             # 3) Execute on ComfyUI
             record.status = JobStatus.running
             record.stage = STAGE_EXECUTE
-            self._emit(record)
+            await self._emit(record)
             if not await self.comfy_process.is_ready():
                 raise StageError(STAGE_EXECUTE, "ComfyUI is not ready")
-            workflow = self._apply_params(loaded.workflow, job.params)
+            workflow = self._apply_params(
+                loaded.workflow, job.params, getattr(loaded, "param_bindings", {})
+            )
             prompt_id = await self.comfy_client.queue_prompt(workflow)
             record.comfy_prompt_id = prompt_id
             history = await self.comfy_client.wait_history(
@@ -134,10 +146,8 @@ class JobRunner:
             # 4) Upload
             record.status = JobStatus.uploading
             record.stage = STAGE_UPLOAD
-            self._emit(record)
-            output_spec = (
-                job.output if isinstance(job.output, dict) else job.output.model_dump()
-            )
+            await self._emit(record)
+            output_spec = job.output if isinstance(job.output, dict) else job.output.model_dump()
             upload_meta = await self.uploader.upload(output_files, output_spec)
             stages_done.append(STAGE_UPLOAD)
 
@@ -145,7 +155,7 @@ class JobRunner:
             record.stage = None
             record.output = upload_meta
             record.finished_at = _utcnow()
-            self._emit(record)
+            await self._emit(record)
             await self._callback(job, record)
             return record
         except Exception as exc:  # noqa: BLE001 — convert to failed record
@@ -159,7 +169,7 @@ class JobRunner:
                 code=str(code), message=str(message), stage=stage, details=details
             )
             record.finished_at = _utcnow()
-            self._emit(record)
+            await self._emit(record)
             logger.exception(
                 "job_failed run_id=%s stage=%s err=%s stages_done=%s",
                 job.run_id,
@@ -171,31 +181,39 @@ class JobRunner:
             return record
 
     def _apply_params(
-        self, workflow: dict[str, Any], params: dict[str, Any]
+        self,
+        workflow: dict[str, Any],
+        params: dict[str, Any],
+        bindings: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Shallow merge helper: if workflow has _worker_inputs map, apply; else return as-is.
-
-        Full node-parameter binding is workflow-specific; params are also available
-        to callers that pre-bake the graph. We never inject price fields.
-        """
+        """Apply API params through named node bindings from params.json."""
         if not params:
             return workflow
-        # Avoid mutating caller's dict
         import copy
 
         graph = copy.deepcopy(workflow)
-        binding = graph.pop("_worker_param_bindings", None)
-        if isinstance(binding, dict):
-            for param_key, target in binding.items():
-                if param_key not in params:
-                    continue
-                if not isinstance(target, dict):
-                    continue
-                node_id = str(target.get("node_id"))
-                input_name = target.get("input")
-                if node_id in graph and input_name and isinstance(graph[node_id], dict):
-                    inputs = graph[node_id].setdefault("inputs", {})
-                    inputs[input_name] = params[param_key]
+        graph.pop("_worker_param_bindings", None)
+        binding = bindings or {}
+        if not binding:
+            return graph
+
+        def apply_target(target: Any, value: Any) -> None:
+            if not isinstance(target, dict):
+                return
+            node_id = str(target.get("node_id") or "")
+            input_name = target.get("input") or target.get("input_name")
+            if node_id in graph and input_name and isinstance(graph[node_id], dict):
+                inputs = graph[node_id].setdefault("inputs", {})
+                inputs[str(input_name)] = value
+
+        for param_key, target in binding.items():
+            if param_key not in params:
+                continue
+            if isinstance(target, dict) and isinstance(target.get("targets"), list):
+                for item in target["targets"]:
+                    apply_target(item, params[param_key])
+            else:
+                apply_target(target, params[param_key])
         return graph
 
     async def _callback(self, job: JobCreate, record: JobRecord) -> None:
@@ -214,8 +232,6 @@ class JobRunner:
             output=record.output,
             started_at=record.started_at,
             finished_at=record.finished_at,
-            metrics={"comfy_prompt_id": record.comfy_prompt_id}
-            if record.comfy_prompt_id
-            else None,
+            metrics={"comfy_prompt_id": record.comfy_prompt_id} if record.comfy_prompt_id else None,
         )
         await self.callback_client.send(payload, callback_url=job.callback_url)

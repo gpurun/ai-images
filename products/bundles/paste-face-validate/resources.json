@@ -1,0 +1,16 @@
+{
+  "workflow_id": "WD261202_贴脸验证工作流",
+  "version": "1.0.0",
+  "source_file": "WD261202_贴脸验证工作流.api.json",
+  "category": "utility",
+  "gpu": "16GB+",
+  "timeout_seconds": 600,
+  "custom_nodes": [],
+  "class_types": [
+    "ImageCompositeMasked",
+    "LoadImage",
+    "LoadImageMask",
+    "SaveImage"
+  ],
+  "notes": "Converted from WD261202; verify model sources/sha256 and runtime compatibility before production."
+}

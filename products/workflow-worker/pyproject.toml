@@ -1,0 +1,46 @@
+[project]
+name = "workflow-worker"
+version = "0.1.0"
+description = "ComfyUI workflow execution worker (product-worker) with dynamic workflow/model loading"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "pydantic>=2.7,<3",
+  "pydantic-settings>=2.3,<3",
+  "httpx>=0.27,<1",
+  "huggingface_hub>=0.25,<1",
+  "sqlalchemy[asyncio]>=2.0,<3",
+  "greenlet>=3.0",
+  "aiosqlite>=0.20,<1",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.2,<9",
+  "pytest-asyncio>=0.24,<1",
+  "respx>=0.22,<1",
+  "ruff>=0.8,<1",
+]
+
+[project.scripts]
+workflow-worker = "worker.main:main"
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["worker"]
+
+[tool.uv]
+package = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

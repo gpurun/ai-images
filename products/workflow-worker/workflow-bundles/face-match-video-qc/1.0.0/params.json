@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_07_比脸质检",
+  "version": "1.0.0",
+  "bindings": {
+    "video": {
+      "node_id": "1",
+      "input": "video"
+    },
+    "force_rate": {
+      "node_id": "1",
+      "input": "force_rate"
+    },
+    "frame_load_cap": {
+      "node_id": "1",
+      "input": "frame_load_cap"
+    },
+    "skip_first_frames": {
+      "node_id": "1",
+      "input": "skip_first_frames"
+    },
+    "select_every_nth": {
+      "node_id": "1",
+      "input": "select_every_nth"
+    },
+    "reference_frame_index": {
+      "node_id": "2",
+      "input": "batch_index"
+    },
+    "threshold": {
+      "node_id": "3",
+      "input": "threshold"
+    },
+    "max_frames": {
+      "node_id": "3",
+      "input": "max_frames"
+    },
+    "draw_preview": {
+      "node_id": "3",
+      "input": "draw_preview"
+    },
+    "fps": {
+      "node_id": "4",
+      "input": "frame_rate"
+    },
+    "filename_prefix": {
+      "node_id": "4",
+      "input": "filename_prefix"
+    }
+  }
+}

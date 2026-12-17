@@ -1,0 +1,8 @@
+{
+  "kind": "service",
+  "service_id": "qwen-image-21-comfyui-48g",
+  "version": "1.0.0",
+  "runtime_image": "ghcr.io/gpurun/product/image-qwen-image-21-comfyui-48g:v1",
+  "source_product": "products/image-qwen-image-21-comfyui-48g",
+  "files": {"docker_compose": "docker-compose.yaml", "env": ".env.example", "models": "models.json", "params": "params.json", "schema": "schema.json", "readme": "README.md"}
+}

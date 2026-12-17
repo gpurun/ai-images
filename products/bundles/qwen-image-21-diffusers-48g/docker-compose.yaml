@@ -1,0 +1,32 @@
+name: qwen-image-21-diffusers-48g
+services:
+  qwen-image-21-diffusers-48g:
+    image: ghcr.io/gpurun/product/image-qwen-image-21-diffusers-48g:v1
+    container_name: qwen-image-21-diffusers-48g
+    restart: unless-stopped
+    ports:
+      - "${DIFFUSERS_PORT:-8000}:8000"
+    volumes:
+      - "${MODELS_DIR:-./models}:/models"
+      - "${OUTPUT_DIR:-./output}:/output"
+      - "${INPUT_DIR:-./input}:/input"
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+      - AUTO_DOWNLOAD_WEIGHTS=${AUTO_DOWNLOAD_WEIGHTS:-0}
+      - MODEL_PATH=/models
+      - WEIGHTS_ROOT=/models
+      - PORT=8000
+      - VARIANT=48g
+      - TORCH_DTYPE=bf16
+      - ENABLE_CPU_OFFLOAD=0
+      - DEFAULT_WIDTH=2048
+      - DEFAULT_HEIGHT=2048
+    command: ["serve"]
+    shm_size: 32gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

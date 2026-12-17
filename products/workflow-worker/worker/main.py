@@ -1,4 +1,4 @@
-"""Process entry: run the internal FastAPI server."""
+"""Process entry: run the internal FastAPI server on Uvicorn."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
     settings = get_settings()
+    settings.ensure_local_dirs()
     app = create_app(settings)
     uvicorn.run(
         app,

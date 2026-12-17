@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_11_穿帮检测",
+  "version": "1.0.0",
+  "bindings": {
+    "video": {
+      "node_id": "1",
+      "input": "video"
+    },
+    "force_rate": {
+      "node_id": "1",
+      "input": "force_rate"
+    },
+    "frame_load_cap": {
+      "node_id": "1",
+      "input": "frame_load_cap"
+    },
+    "skip_first_frames": {
+      "node_id": "1",
+      "input": "skip_first_frames"
+    },
+    "select_every_nth": {
+      "node_id": "1",
+      "input": "select_every_nth"
+    },
+    "blur_thresh": {
+      "node_id": "2",
+      "input": "blur_thresh"
+    },
+    "dark_thresh": {
+      "node_id": "2",
+      "input": "dark_thresh"
+    },
+    "bright_thresh": {
+      "node_id": "2",
+      "input": "bright_thresh"
+    },
+    "flash_thresh": {
+      "node_id": "2",
+      "input": "flash_thresh"
+    },
+    "max_faces": {
+      "node_id": "2",
+      "input": "max_faces"
+    },
+    "expect_face": {
+      "node_id": "2",
+      "input": "expect_face"
+    },
+    "max_frames": {
+      "node_id": "2",
+      "input": "max_frames"
+    },
+    "draw_preview": {
+      "node_id": "2",
+      "input": "draw_preview"
+    },
+    "report_prefix": {
+      "node_id": "2",
+      "input": "report_prefix"
+    },
+    "preview_prefix": {
+      "node_id": "3",
+      "input": "filename_prefix"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "service-schema",
+  "inputs": {
+    "HF_TOKEN": {"type": "string", "default": "", "description": "Hugging Face token for gated downloads."},
+    "HF_CACHE_DIR": {"type": "string", "default": "~/.cache/huggingface", "description": "Host HF cache mounted into the container."},
+    "SGLANG_PORT": {"type": "integer", "default": 30000, "description": "Host port for the OpenAI-compatible API."},
+    "MODEL_PATH": {"type": "string", "default": "deepseek-ai/DeepSeek-V4.1", "description": "Model repo or local path."},
+    "SERVED_MODEL_NAME": {"type": "string", "default": "DeepSeek-V4.1-Flash", "description": "Model name exposed by the API."},
+    "TP_SIZE": {"type": "integer", "default": 8, "description": "Tensor parallel size."},
+    "EP_SIZE": {"type": "integer", "default": 8, "description": "Expert parallel size."},
+    "CONTEXT_LENGTH": {"type": "integer", "default": 1048576, "description": "Maximum context length."},
+    "KV_CACHE_DTYPE": {"type": "string", "default": "fp8_e4m3", "description": "KV cache dtype."}
+  },
+  "outputs": {"type": "openai-chat-completions"}
+}

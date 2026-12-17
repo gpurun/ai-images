@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "workflow_id": "_legacy_V7WF_02_锁脸_Flux2_9B",
+  "version": "1.0.0",
+  "bindings": {
+    "prompt": {
+      "node_id": "4",
+      "input": "text"
+    },
+    "negative_prompt": {
+      "node_id": "5",
+      "input": "text"
+    },
+    "width": {
+      "node_id": "6",
+      "input": "width"
+    },
+    "height": {
+      "node_id": "6",
+      "input": "height"
+    },
+    "batch_size": {
+      "node_id": "6",
+      "input": "batch_size"
+    },
+    "seed": {
+      "node_id": "7",
+      "input": "seed"
+    },
+    "steps": {
+      "node_id": "7",
+      "input": "steps"
+    },
+    "cfg": {
+      "node_id": "7",
+      "input": "cfg"
+    },
+    "sampler": {
+      "node_id": "7",
+      "input": "sampler_name"
+    },
+    "scheduler": {
+      "node_id": "7",
+      "input": "scheduler"
+    },
+    "denoise": {
+      "node_id": "7",
+      "input": "denoise"
+    },
+    "ref_image_1": {
+      "node_id": "101",
+      "input": "image"
+    },
+    "ref_image_2": {
+      "node_id": "102",
+      "input": "image"
+    },
+    "ref_image_3": {
+      "node_id": "103",
+      "input": "image"
+    },
+    "filename_prefix": {
+      "node_id": "9",
+      "input": "filename_prefix"
+    }
+  }
+}

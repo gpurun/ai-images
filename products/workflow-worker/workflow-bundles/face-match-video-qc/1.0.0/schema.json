@@ -1,0 +1,125 @@
+{
+  "workflow_id": "V7WF_07_比脸质检",
+  "version": "1.0.0",
+  "title": "视频人脸一致性质检",
+  "description": "从视频第 5 帧取参考人脸，用 MRFaceMatch 对全片逐帧做人脸相似度比对，输出带标注视频和文本报告。",
+  "inputs": [
+    {
+      "name": "video",
+      "type": "string",
+      "default": "up_test_in.mp4",
+      "description": "输入视频文件名，需在 ComfyUI input 目录可访问。",
+      "target": {
+        "node_id": "1",
+        "input": "video"
+      }
+    },
+    {
+      "name": "force_rate",
+      "type": "integer",
+      "default": 24,
+      "description": "加载视频时强制帧率，0 表示保持原始。",
+      "target": {
+        "node_id": "1",
+        "input": "force_rate"
+      }
+    },
+    {
+      "name": "frame_load_cap",
+      "type": "integer",
+      "default": 0,
+      "description": "最多加载帧数，0 表示不限制；调试时建议设小值。",
+      "target": {
+        "node_id": "1",
+        "input": "frame_load_cap"
+      }
+    },
+    {
+      "name": "skip_first_frames",
+      "type": "integer",
+      "default": 0,
+      "description": "跳过开头帧数。",
+      "target": {
+        "node_id": "1",
+        "input": "skip_first_frames"
+      }
+    },
+    {
+      "name": "select_every_nth",
+      "type": "integer",
+      "default": 1,
+      "description": "每隔 N 帧取 1 帧，1 表示全取。",
+      "target": {
+        "node_id": "1",
+        "input": "select_every_nth"
+      }
+    },
+    {
+      "name": "reference_frame_index",
+      "type": "integer",
+      "default": 5,
+      "description": "作为参考人脸的视频帧索引。",
+      "target": {
+        "node_id": "2",
+        "input": "batch_index"
+      }
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "default": 0.38,
+      "description": "人脸相似度阈值，越高越严格。",
+      "target": {
+        "node_id": "3",
+        "input": "threshold"
+      }
+    },
+    {
+      "name": "max_frames",
+      "type": "integer",
+      "default": 0,
+      "description": "最大检测帧数，0 表示全部。",
+      "target": {
+        "node_id": "3",
+        "input": "max_frames"
+      }
+    },
+    {
+      "name": "draw_preview",
+      "type": "boolean",
+      "default": true,
+      "description": "是否绘制可视化预览。",
+      "target": {
+        "node_id": "3",
+        "input": "draw_preview"
+      }
+    },
+    {
+      "name": "fps",
+      "type": "integer",
+      "default": 24,
+      "description": "输出视频帧率。",
+      "target": {
+        "node_id": "4",
+        "input": "frame_rate"
+      }
+    },
+    {
+      "name": "filename_prefix",
+      "type": "string",
+      "default": "mr_face/mr_face",
+      "description": "输出文件名前缀。",
+      "target": {
+        "node_id": "4",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "标注视频（前缀 `mr_face/mr_face`）和预览报告（PreviewAny）。"
+    }
+  ]
+}

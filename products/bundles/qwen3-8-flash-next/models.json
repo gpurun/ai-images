@@ -1,0 +1,23 @@
+{
+  "kind": "service-model-list",
+  "models": [
+    {
+      "name": "qwen3-8-flash-next",
+      "repo": "Qwen/Qwen3.8-Flash-Next",
+      "revision": "main",
+      "files": ["**/*"],
+      "target": "/root/.cache/huggingface",
+      "sha256": null,
+      "required": true
+    },
+    {
+      "name": "qwen3-8-flash-next-gguf",
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "revision": "main",
+      "files": ["*.gguf"],
+      "target": "/models/ollama",
+      "sha256": null,
+      "required": false
+    }
+  ]
+}

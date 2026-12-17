@@ -1,0 +1,10 @@
+{
+  "kind": "service",
+  "service_id": "qwen-image-21-diffusers-48g",
+  "version": "1.0.0",
+  "name": "Qwen-Image-2.1 Diffusers API 48G",
+  "runtime": {"kind": "service", "engine": "diffusers-api", "image": "ghcr.io/gpurun/product/image-qwen-image-21-diffusers-48g:v1"},
+  "files": {"bundle": "bundle.json", "docker_compose": "docker-compose.yaml", "env": ".env.example", "models": "models.json", "params": "params.json", "schema": "schema.json", "readme": "README.md"},
+  "slug": "qwen-image-21-diffusers-48g",
+  "path": "products/bundles/qwen-image-21-diffusers-48g"
+}

@@ -1,0 +1,26 @@
+{
+  "1": {
+    "class_type": "FB_Qwen3TTSCustomVoice",
+    "inputs": {
+      "text": "这雨下了整整一夜，你还是来了。我等了你三年，今天必须把话说清楚。",
+      "speaker": "Vivian",
+      "model_choice": "1.7B",
+      "device": "cuda",
+      "precision": "bf16",
+      "language": "Chinese",
+      "seed": 20261129,
+      "instruct": "",
+      "max_new_tokens": 2048
+    }
+  },
+  "2": {
+    "class_type": "SaveAudio",
+    "inputs": {
+      "audio": [
+        "1",
+        0
+      ],
+      "filename_prefix": "v7wf/tts"
+    }
+  }
+}

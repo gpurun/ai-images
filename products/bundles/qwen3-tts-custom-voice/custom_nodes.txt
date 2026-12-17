@@ -1,0 +1,2 @@
+ComfyUI built-in/audio nodes (verify)
+ComfyUI-Qwen3-TTS

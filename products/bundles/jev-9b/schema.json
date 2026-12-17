@@ -1,0 +1,14 @@
+{
+  "kind": "service-schema",
+  "inputs": {
+    "HF_TOKEN": {"type": "string", "default": "", "description": "Hugging Face token for gated downloads."},
+    "MODELS_DIR": {"type": "string", "default": "./models", "description": "Host directory containing JEV-9B and optional Qwen3.5-9B."},
+    "VLLM_PORT": {"type": "integer", "default": 8000, "description": "Host port for the vLLM API."},
+    "MODEL_PATH": {"type": "string", "default": "/models/JEV-9B", "description": "Local JEV model directory."},
+    "SERVED_MODEL_NAME": {"type": "string", "default": "autotrust/JEV-9B", "description": "Model name exposed by the API."},
+    "TP_SIZE": {"type": "integer", "default": 1, "description": "Tensor parallel size."},
+    "CONTEXT_LENGTH": {"type": "integer", "default": 8192, "description": "Maximum context length for text mode."},
+    "MAX_NUM_SEQS": {"type": "integer", "default": 8, "description": "Hard concurrency limit for decision requests."}
+  },
+  "outputs": {"type": "json", "endpoints": ["/v1/decide", "/v1/chat/completions"]}
+}

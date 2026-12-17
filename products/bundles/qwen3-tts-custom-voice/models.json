@@ -1,0 +1,4 @@
+{
+  "models": [],
+  "notes": "Qwen3-TTS model weights are auto-downloaded by ComfyUI-Qwen3-TTS node (modelscope/huggingface_hub) into models/Qwen3-TTS on first use. Worker file-fetch is not used for repo snapshots. Required repos: Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice, Qwen/Qwen3-TTS-Tokenizer-12Hz."
+}

@@ -1,0 +1,23 @@
+{
+  "models": [
+    {
+      "name": "4x-UltraSharp.pth",
+      "sha256": "a5812231fc936b42af08a5edba784195495d303d5b3248c24489ef0c4021fe01",
+      "target": "upscale_models/4x-UltraSharp.pth",
+      "sources": {
+        "hf": {
+          "repo_id": "Kim2091/UltraSharp",
+          "path": "4x-UltraSharp.pth",
+          "revision": "main"
+        },
+        "modelscope": {
+          "repo_id": "Kim2091/UltraSharp",
+          "path": "4x-UltraSharp.pth",
+          "revision": "master"
+        }
+      },
+      "notes": "Verified via HuggingFace paths-info (Kim2091/UltraSharp).",
+      "size_bytes": 66961958
+    }
+  ]
+}

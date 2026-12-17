@@ -1,0 +1,20 @@
+{
+  "workflow_id": "V7WF_15_出图_QwenImage",
+  "version": "1.0.0",
+  "source_file": "V7WF_15_出图_QwenImage.api.json",
+  "category": "image",
+  "gpu": "24GB+",
+  "timeout_seconds": 900,
+  "custom_nodes": [],
+  "class_types": [
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "EmptySD3LatentImage",
+    "KSampler",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+  ],
+  "notes": "Converted from WD261202; verify model sources/sha256 and runtime compatibility before production."
+}

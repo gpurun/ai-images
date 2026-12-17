@@ -1,0 +1,19 @@
+{
+  "workflow_id": "V7WF_05_超分_4x",
+  "version": "1.0.0",
+  "source_file": "V7WF_05_超分_4x.api.json",
+  "category": "utility",
+  "gpu": "16GB+",
+  "timeout_seconds": 600,
+  "custom_nodes": [
+    "ComfyUI-VideoHelperSuite"
+  ],
+  "class_types": [
+    "ImageScale",
+    "ImageUpscaleWithModelBatched",
+    "UpscaleModelLoader",
+    "VHS_LoadVideo",
+    "VHS_VideoCombine"
+  ],
+  "notes": "Converted from WD261202; verify model sources/sha256 and runtime compatibility before production."
+}

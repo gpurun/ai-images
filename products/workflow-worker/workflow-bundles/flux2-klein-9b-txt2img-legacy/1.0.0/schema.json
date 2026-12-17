@@ -1,0 +1,135 @@
+{
+  "workflow_id": "_legacy_V7WF_01_出图_Flux2_9B",
+  "version": "1.0.0",
+  "title": "Flux2 Klein 9B 文生图（Legacy KSampler）",
+  "description": "最简 Flux2 Klein 9B 文生图链路：文本编码 -> KSampler -> VAE 解码 -> 保存图片。Legacy 版本保留正负向提示词，适合做最基础的出图对照和参数标定。",
+  "inputs": [
+    {
+      "name": "prompt",
+      "type": "string",
+      "default": "%PROMPT%",
+      "description": "正向提示词/生成指令，替换工作流中的占位符或固定文本。",
+      "target": {
+        "node_id": "4",
+        "input": "text"
+      }
+    },
+    {
+      "name": "negative_prompt",
+      "type": "string",
+      "default": "%NEGATIVE%",
+      "description": "负向提示词，用于排除不希望出现的内容。",
+      "target": {
+        "node_id": "5",
+        "input": "text"
+      }
+    },
+    {
+      "name": "width",
+      "type": "integer",
+      "default": 832,
+      "description": "输出宽度（像素）。Flux2 新版会同步更新 latent 与 scheduler。",
+      "target": {
+        "node_id": "6",
+        "input": "width"
+      }
+    },
+    {
+      "name": "height",
+      "type": "integer",
+      "default": 1216,
+      "description": "输出高度（像素）。Flux2 新版会同步更新 latent 与 scheduler。",
+      "target": {
+        "node_id": "6",
+        "input": "height"
+      }
+    },
+    {
+      "name": "batch_size",
+      "type": "integer",
+      "default": 1,
+      "description": "一次生成的图片数量。",
+      "target": {
+        "node_id": "6",
+        "input": "batch_size"
+      }
+    },
+    {
+      "name": "seed",
+      "type": "integer",
+      "default": 0,
+      "description": "随机种子，固定后可复现结果。Flux/H3 新版对应 noise_seed。",
+      "target": {
+        "node_id": "7",
+        "input": "seed"
+      }
+    },
+    {
+      "name": "steps",
+      "type": "integer",
+      "default": 8,
+      "description": "采样步数，越大越精细但更慢。",
+      "target": {
+        "node_id": "7",
+        "input": "steps"
+      }
+    },
+    {
+      "name": "cfg",
+      "type": "number",
+      "default": 1.0,
+      "description": "Classifier-Free Guidance 强度。",
+      "target": {
+        "node_id": "7",
+        "input": "cfg"
+      }
+    },
+    {
+      "name": "sampler",
+      "type": "string",
+      "default": "euler",
+      "description": "采样器名称，如 euler。",
+      "target": {
+        "node_id": "7",
+        "input": "sampler_name"
+      }
+    },
+    {
+      "name": "scheduler",
+      "type": "string",
+      "default": "simple",
+      "description": "调度器名称，如 simple。",
+      "target": {
+        "node_id": "7",
+        "input": "scheduler"
+      }
+    },
+    {
+      "name": "denoise",
+      "type": "number",
+      "default": 1.0,
+      "description": "去噪强度，1.0 表示完全重生成。",
+      "target": {
+        "node_id": "7",
+        "input": "denoise"
+      }
+    },
+    {
+      "name": "filename_prefix",
+      "type": "string",
+      "default": "v7wf/t2i",
+      "description": "输出文件名前缀。",
+      "target": {
+        "node_id": "9",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "图片文件，默认前缀 `v7wf/t2i`，保存在 ComfyUI output 目录（容器内 `/output`）。"
+    }
+  ]
+}

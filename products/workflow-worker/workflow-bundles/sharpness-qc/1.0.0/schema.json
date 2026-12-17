@@ -1,0 +1,135 @@
+{
+  "workflow_id": "V7WF_13_清晰度质检",
+  "version": "1.0.0",
+  "title": "视频清晰度/模糊检测",
+  "description": "用 MRSharpCheck 按帧采样检测清晰度，输出预览图和报告。",
+  "inputs": [
+    {
+      "name": "video",
+      "type": "string",
+      "default": "h3_test.mp4",
+      "description": "输入视频文件名，需在 ComfyUI input 目录可访问。",
+      "target": {
+        "node_id": "1",
+        "input": "video"
+      }
+    },
+    {
+      "name": "force_rate",
+      "type": "integer",
+      "default": 0,
+      "description": "加载视频时强制帧率，0 表示保持原始。",
+      "target": {
+        "node_id": "1",
+        "input": "force_rate"
+      }
+    },
+    {
+      "name": "frame_load_cap",
+      "type": "integer",
+      "default": 0,
+      "description": "最多加载帧数，0 表示不限制；调试时建议设小值。",
+      "target": {
+        "node_id": "1",
+        "input": "frame_load_cap"
+      }
+    },
+    {
+      "name": "skip_first_frames",
+      "type": "integer",
+      "default": 0,
+      "description": "跳过开头帧数。",
+      "target": {
+        "node_id": "1",
+        "input": "skip_first_frames"
+      }
+    },
+    {
+      "name": "select_every_nth",
+      "type": "integer",
+      "default": 1,
+      "description": "每隔 N 帧取 1 帧，1 表示全取。",
+      "target": {
+        "node_id": "1",
+        "input": "select_every_nth"
+      }
+    },
+    {
+      "name": "blur_ratio",
+      "type": "number",
+      "default": 0.6,
+      "description": "模糊比例阈值。",
+      "target": {
+        "node_id": "2",
+        "input": "blur_ratio"
+      }
+    },
+    {
+      "name": "soft_ratio",
+      "type": "number",
+      "default": 0.72,
+      "description": "软模糊比例阈值。",
+      "target": {
+        "node_id": "2",
+        "input": "soft_ratio"
+      }
+    },
+    {
+      "name": "every",
+      "type": "integer",
+      "default": 3,
+      "description": "每隔多少帧检测一次，越小越细但越慢。",
+      "target": {
+        "node_id": "2",
+        "input": "every"
+      }
+    },
+    {
+      "name": "max_frames",
+      "type": "integer",
+      "default": 0,
+      "description": "最大检测帧数，0 表示全部。",
+      "target": {
+        "node_id": "2",
+        "input": "max_frames"
+      }
+    },
+    {
+      "name": "draw_preview",
+      "type": "boolean",
+      "default": true,
+      "description": "是否绘制可视化预览。",
+      "target": {
+        "node_id": "2",
+        "input": "draw_preview"
+      }
+    },
+    {
+      "name": "report_prefix",
+      "type": "string",
+      "default": "mr_qa/sharp_report",
+      "description": "质检报告文件名前缀。",
+      "target": {
+        "node_id": "2",
+        "input": "report_prefix"
+      }
+    },
+    {
+      "name": "preview_prefix",
+      "type": "string",
+      "default": "mr_qa/sharp_preview",
+      "description": "质检预览图文件名前缀。",
+      "target": {
+        "node_id": "3",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "预览图（前缀 `mr_qa/sharp_preview`）和报告（前缀 `mr_qa/sharp_report`）。"
+    }
+  ]
+}

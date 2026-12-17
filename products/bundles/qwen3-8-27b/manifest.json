@@ -1,0 +1,10 @@
+{
+  "kind": "service",
+  "service_id": "qwen3-8-27b",
+  "version": "1.0.0",
+  "name": "Qwen3 8B Serving Template",
+  "runtime": {"kind": "service", "engine": "sglang", "image": "ai-images/qwen3-8-27b:sglang-latest"},
+  "files": {"bundle": "bundle.json", "docker_compose": "docker-compose.yaml", "env": ".env.example", "models": "models.json", "params": "params.json", "schema": "schema.json", "readme": "README.md"},
+  "slug": "qwen3-8-27b",
+  "path": "products/bundles/qwen3-8-27b"
+}

@@ -1,0 +1,3 @@
+ComfyUI-VideoHelperSuite
+TODO: confirm provider for ComfyMathExpression
+comfyui-minimax-h3-audio-T8

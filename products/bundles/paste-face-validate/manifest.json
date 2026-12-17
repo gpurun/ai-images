@@ -1,0 +1,20 @@
+{
+  "workflow_id": "WD261202_贴脸验证工作流",
+  "version": "1.0.0",
+  "classification": "A",
+  "name": "WD261202_贴脸验证工作流",
+  "runtime": {
+    "image": "product/workflow-worker-wd261202:v0.1-wd261202",
+    "engine": "comfyui"
+  },
+  "files": {
+    "workflow": "workflow.json",
+    "models": "models.json",
+    "resources": "resources.json",
+    "schema": "schema.json",
+    "custom_nodes": "custom_nodes.txt",
+    "params": "params.json"
+  },
+  "slug": "paste-face-validate",
+  "path": "products/bundles/paste-face-validate"
+}

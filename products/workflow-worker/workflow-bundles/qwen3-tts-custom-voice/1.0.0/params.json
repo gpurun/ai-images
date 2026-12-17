@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_09_台词配音_Qwen3TTS",
+  "version": "1.0.0",
+  "bindings": {
+    "text": {
+      "node_id": "1",
+      "input": "text"
+    },
+    "speaker": {
+      "node_id": "1",
+      "input": "speaker"
+    },
+    "model_choice": {
+      "node_id": "1",
+      "input": "model_choice"
+    },
+    "device": {
+      "node_id": "1",
+      "input": "device"
+    },
+    "precision": {
+      "node_id": "1",
+      "input": "precision"
+    },
+    "language": {
+      "node_id": "1",
+      "input": "language"
+    },
+    "seed": {
+      "node_id": "1",
+      "input": "seed"
+    },
+    "instruct": {
+      "node_id": "1",
+      "input": "instruct"
+    },
+    "max_new_tokens": {
+      "node_id": "1",
+      "input": "max_new_tokens"
+    },
+    "filename_prefix": {
+      "node_id": "2",
+      "input": "filename_prefix"
+    }
+  }
+}

@@ -1,4 +1,7 @@
-"""Fetch workflow bundles from apps/gpus external API, then download + verify."""
+"""Fetch workflow bundles from apps/gpus external API, then download + verify.
+
+Also supports local bundle directories for offline/dev mode (WD261202 converted bundles).
+"""
 
 from __future__ import annotations
 
@@ -64,6 +67,54 @@ class WorkflowFetcher:
     def marker_path(self, workflow_id: str, version: str) -> Path:
         return self.bundle_dir(workflow_id, version) / ".ready"
 
+    def local_bundle_dir(self, workflow_id: str, version: str) -> Path | None:
+        root = (self.settings.workflow_bundle_local_dir or "").strip()
+        if not root:
+            return None
+        base = Path(root)
+        # index.json maps workflow_id to an English-only slug directory
+        index_path = base / "index.json"
+        if index_path.is_file():
+            try:
+                import json
+                index = json.loads(index_path.read_text(encoding="utf-8"))
+                for item in index.get("bundles", []):
+                    if str(item.get("workflow_id")) != workflow_id:
+                        continue
+                    rel = str(item.get("path") or "")
+                    candidate = base / rel if rel else base / str(item.get("slug") or workflow_id) / version
+                    if candidate.is_dir():
+                        return candidate
+            except (OSError, ValueError, TypeError) as exc:
+                logger.debug("invalid local bundle index %s: %s", index_path, exc)
+        # standard layout: <root>/<workflow_id>/<version>/
+        candidate = base / workflow_id / version
+        if candidate.is_dir():
+            return candidate
+        # workflow_id dir
+        candidate2 = base / workflow_id
+        if candidate2.is_dir() and (candidate2 / "workflow.json").is_file():
+            return candidate2
+        # the root itself is a bundle dir (per-workflow product bundle)
+        if (base / "workflow.json").is_file():
+            # optional id match via bundle.json/manifest.json
+            for meta_name in ("bundle.json", "manifest.json"):
+                mp = base / meta_name
+                if mp.is_file():
+                    try:
+                        import json
+                        meta = json.loads(mp.read_text(encoding="utf-8"))
+                        mid = str(meta.get("workflow_id") or "")
+                        mver = str(meta.get("version") or "")
+                        if mid and mid != workflow_id:
+                            break
+                        if mver and mver != version:
+                            break
+                    except (OSError, ValueError, TypeError) as exc:
+                        logger.debug("invalid bundle manifest %s: %s", mp, exc)
+            return base
+        return None
+
     async def fetch_bundle_meta(self, workflow_id: str, version: str) -> BundleMeta:
         base = self.settings.gpus_external_api_base
         if not base:
@@ -96,9 +147,17 @@ class WorkflowFetcher:
     async def fetch_models_manifest(
         self, workflow_id: str, version: str
     ) -> list[dict[str, Any]]:
+        local = self.local_bundle_dir(workflow_id, version)
+        if local is not None:
+            return self._read_local_models(local)
+
         base = self.settings.gpus_external_api_base
         if not base:
-            raise WorkflowFetchError("GPUS_EXTERNAL_API_BASE is not configured")
+            # no API configured; fall back to cached/local manifest if present
+            cached = self.bundle_dir(workflow_id, version)
+            if cached.is_dir():
+                return self._read_local_models(cached)
+            return []
         url = f"{base}/api/internal/workflow-bundles/{workflow_id}/{version}/models"
         client = await self._client_get()
         resp = await client.get(url, headers=self._auth_headers())
@@ -119,6 +178,24 @@ class WorkflowFetcher:
                 return files
         raise WorkflowFetchError("unexpected models manifest shape", details=data)
 
+    def _read_local_models(self, bundle_dir: Path) -> list[dict[str, Any]]:
+        import json
+
+        models_path = bundle_dir / "models.json"
+        if not models_path.is_file():
+            return []
+        raw = json.loads(models_path.read_text(encoding="utf-8"))
+        if isinstance(raw, list):
+            return raw
+        if isinstance(raw, dict):
+            models = raw.get("models")
+            if isinstance(models, list):
+                return models
+            files = raw.get("files")
+            if isinstance(files, list):
+                return files
+        return []
+
     async def ensure_bundle(
         self,
         workflow_id: str,
@@ -135,6 +212,12 @@ class WorkflowFetcher:
             except Exception:  # noqa: BLE001 — re-download if corrupt
                 logger.warning("corrupt bundle cache for %s@%s; re-fetching", workflow_id, version)
                 shutil.rmtree(dest, ignore_errors=True)
+
+        local = self.local_bundle_dir(workflow_id, version)
+        if local is not None:
+            loaded = load_bundle(local)
+            logger.info("using local bundle workflow=%s version=%s path=%s", workflow_id, version, local)
+            return loaded, True
 
         meta = await self.fetch_bundle_meta(workflow_id, version)
         sha = expected_sha256 or meta.sha256

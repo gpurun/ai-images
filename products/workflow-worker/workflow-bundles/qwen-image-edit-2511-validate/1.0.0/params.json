@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "workflow_id": "WD261202_Edit2511验证工作流",
+  "version": "1.0.0",
+  "bindings": {
+    "image": {
+      "node_id": "1",
+      "input": "image"
+    },
+    "prompt": {
+      "node_id": "9",
+      "input": "prompt"
+    },
+    "negative_prompt": {
+      "node_id": "10",
+      "input": "prompt"
+    },
+    "shift": {
+      "node_id": "6",
+      "input": "shift"
+    },
+    "cfg_norm_strength": {
+      "node_id": "7",
+      "input": "strength"
+    },
+    "seed": {
+      "node_id": "13",
+      "input": "seed"
+    },
+    "steps": {
+      "node_id": "13",
+      "input": "steps"
+    },
+    "cfg": {
+      "node_id": "13",
+      "input": "cfg"
+    },
+    "sampler": {
+      "node_id": "13",
+      "input": "sampler_name"
+    },
+    "scheduler": {
+      "node_id": "13",
+      "input": "scheduler"
+    },
+    "denoise": {
+      "node_id": "13",
+      "input": "denoise"
+    },
+    "filename_prefix": {
+      "node_id": "15",
+      "input": "filename_prefix"
+    }
+  }
+}

@@ -15,6 +15,7 @@ class LoadedBundle:
     models: list[dict[str, Any]] = field(default_factory=list)
     resources: dict[str, Any] = field(default_factory=dict)
     workflow_path: Path | None = None
+    param_bindings: dict[str, Any] = field(default_factory=dict)
 
 
 def _read_json(path: Path) -> Any:
@@ -52,10 +53,28 @@ def load_bundle(root: str | Path) -> LoadedBundle:
         resources = _read_json(resources_path)
         if not isinstance(resources, dict):
             resources = {"raw": resources}
+
+    param_bindings: dict[str, Any] = {}
+    params_path = base / "params.json"
+    if params_path.is_file():
+        raw_params = _read_json(params_path)
+        if isinstance(raw_params, dict):
+            candidate = raw_params.get("bindings")
+            if isinstance(candidate, dict):
+                param_bindings = candidate
+            else:
+                param_bindings = {
+                    k: v for k, v in raw_params.items() if k not in {"schema_version", "workflow_id", "version"}
+                }
+    legacy_bindings = workflow.pop("_worker_param_bindings", None)
+    if isinstance(legacy_bindings, dict):
+        param_bindings = {**legacy_bindings, **param_bindings}
+
     return LoadedBundle(
         root=base,
         workflow=workflow,
         models=models,
         resources=resources,
         workflow_path=workflow_path,
+        param_bindings=param_bindings,
     )

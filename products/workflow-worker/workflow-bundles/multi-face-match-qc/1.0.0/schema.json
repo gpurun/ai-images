@@ -1,0 +1,105 @@
+{
+  "workflow_id": "V7WF_12_多角色比脸",
+  "version": "1.0.0",
+  "title": "多角色人脸匹配质检",
+  "description": "加载两张参考人脸组成 batch，再与待测图中的人脸做匹配，输出标注图和带角色名的报告。",
+  "inputs": [
+    {
+      "name": "reference_face_1",
+      "type": "string",
+      "default": "h3_ref_guyan_face.png",
+      "description": "工作流参数。",
+      "target": {
+        "node_id": "1",
+        "input": "image"
+      }
+    },
+    {
+      "name": "reference_face_2",
+      "type": "string",
+      "default": "h3_ref_linxia_face.png",
+      "description": "工作流参数。",
+      "target": {
+        "node_id": "2",
+        "input": "image"
+      }
+    },
+    {
+      "name": "test_image",
+      "type": "string",
+      "default": "mr_two_faces.png",
+      "description": "工作流参数。",
+      "target": {
+        "node_id": "3",
+        "input": "image"
+      }
+    },
+    {
+      "name": "names",
+      "type": "string",
+      "default": "顾言,林夏",
+      "description": "多角色名称列表，顺序必须与参考图 batch 顺序一致，逗号分隔。",
+      "target": {
+        "node_id": "5",
+        "input": "names"
+      }
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "default": 0.45,
+      "description": "人脸相似度阈值，越高越严格。",
+      "target": {
+        "node_id": "5",
+        "input": "threshold"
+      }
+    },
+    {
+      "name": "max_frames",
+      "type": "integer",
+      "default": 0,
+      "description": "最大检测帧数，0 表示全部。",
+      "target": {
+        "node_id": "5",
+        "input": "max_frames"
+      }
+    },
+    {
+      "name": "draw_preview",
+      "type": "boolean",
+      "default": true,
+      "description": "是否绘制可视化预览。",
+      "target": {
+        "node_id": "5",
+        "input": "draw_preview"
+      }
+    },
+    {
+      "name": "report_prefix",
+      "type": "string",
+      "default": "mr_qa/multi_report",
+      "description": "质检报告文件名前缀。",
+      "target": {
+        "node_id": "5",
+        "input": "report_prefix"
+      }
+    },
+    {
+      "name": "preview_prefix",
+      "type": "string",
+      "default": "mr_multi/mr_multi",
+      "description": "质检预览图文件名前缀。",
+      "target": {
+        "node_id": "6",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "标注图（前缀 `mr_multi/mr_multi`）和报告（前缀 `mr_qa/multi_report`）。"
+    }
+  ]
+}

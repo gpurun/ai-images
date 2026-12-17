@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_03_出片_H3",
+  "version": "1.0.0",
+  "bindings": {
+    "prompt": {
+      "node_id": "22",
+      "input": "prompt"
+    },
+    "width": {
+      "node_id": "22",
+      "input": "width"
+    },
+    "height": {
+      "node_id": "22",
+      "input": "height"
+    },
+    "length": {
+      "node_id": "22",
+      "input": "length"
+    },
+    "ref_image_size": {
+      "node_id": "22",
+      "input": "ref_image_size"
+    },
+    "ref_image_1": {
+      "node_id": "30",
+      "input": "image"
+    },
+    "ref_image_2": {
+      "node_id": "31",
+      "input": "image"
+    },
+    "ref_image_3": {
+      "node_id": "32",
+      "input": "image"
+    },
+    "ref_image_4": {
+      "node_id": "33",
+      "input": "image"
+    },
+    "seed": {
+      "node_id": "11",
+      "input": "noise_seed"
+    },
+    "steps": {
+      "node_id": "14",
+      "input": "steps"
+    },
+    "scheduler": {
+      "node_id": "14",
+      "input": "scheduler"
+    },
+    "denoise": {
+      "node_id": "14",
+      "input": "denoise"
+    },
+    "sampler": {
+      "node_id": "13",
+      "input": "sampler_name"
+    },
+    "fps": {
+      "node_id": "9",
+      "input": "fps"
+    },
+    "filename_prefix": {
+      "node_id": "10",
+      "input": "filename_prefix"
+    }
+  }
+}

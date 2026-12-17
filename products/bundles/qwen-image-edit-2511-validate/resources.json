@@ -1,0 +1,25 @@
+{
+  "workflow_id": "WD261202_Edit2511验证工作流",
+  "version": "1.0.0",
+  "source_file": "WD261202_Edit2511验证工作流.api.json",
+  "category": "image",
+  "gpu": "24GB+",
+  "timeout_seconds": 900,
+  "custom_nodes": [],
+  "class_types": [
+    "CFGNorm",
+    "CLIPLoader",
+    "FluxKontextImageScale",
+    "FluxKontextMultiReferenceLatentMethod",
+    "KSampler",
+    "LoadImage",
+    "ModelSamplingAuraFlow",
+    "SaveImage",
+    "TextEncodeQwenImageEditPlus",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+  ],
+  "notes": "Converted from WD261202; verify model sources/sha256 and runtime compatibility before production."
+}

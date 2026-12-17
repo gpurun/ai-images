@@ -1,0 +1,14 @@
+{
+  "kind": "service-model-list",
+  "models": [
+    {
+      "name": "vdn-minimax-h3",
+      "repo": "OpenVDN/vdn-minimax-h3",
+      "revision": "main",
+      "files": ["h3-base/**/*", "stage-b-step-2000/**/*", "stage-dmd-step-250/**/*"],
+      "target": "/models/ckpts",
+      "sha256": null,
+      "required": true
+    }
+  ]
+}

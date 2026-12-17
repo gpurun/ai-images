@@ -1,0 +1,188 @@
+{
+  "bundles": [
+    {
+      "workflow_id": "V7WF_01_出图_Flux2_9B",
+      "version": "1.0.0",
+      "category": "image",
+      "classification": "B",
+      "model_count": 3,
+      "custom_nodes": [],
+      "path": "flux2-klein-9b-txt2img/1.0.0",
+      "slug": "flux2-klein-9b-txt2img"
+    },
+    {
+      "workflow_id": "V7WF_02_锁脸_Flux2_9B",
+      "version": "1.0.0",
+      "category": "image",
+      "classification": "B",
+      "model_count": 3,
+      "custom_nodes": [],
+      "path": "flux2-klein-9b-face-lock/1.0.0",
+      "slug": "flux2-klein-9b-face-lock"
+    },
+    {
+      "workflow_id": "V7WF_03_出片_H3",
+      "version": "1.0.0",
+      "category": "video-h3",
+      "classification": "B",
+      "model_count": 4,
+      "custom_nodes": [
+        "comfyui-minimax-h3-audio-T8"
+      ],
+      "path": "minimax-h3-ref-to-video/1.0.0",
+      "slug": "minimax-h3-ref-to-video"
+    },
+    {
+      "workflow_id": "V7WF_04_对口型_H3",
+      "version": "1.0.0",
+      "category": "video-h3",
+      "classification": "B",
+      "model_count": 4,
+      "custom_nodes": [
+        "ComfyUI-VideoHelperSuite",
+        "TODO: confirm provider for ComfyMathExpression",
+        "comfyui-minimax-h3-audio-T8"
+      ],
+      "path": "minimax-h3-lipsync/1.0.0",
+      "slug": "minimax-h3-lipsync"
+    },
+    {
+      "workflow_id": "V7WF_05_超分_4x",
+      "version": "1.0.0",
+      "category": "utility",
+      "classification": "B",
+      "model_count": 1,
+      "custom_nodes": [
+        "ComfyUI-VideoHelperSuite"
+      ],
+      "path": "video-upscale-4x/1.0.0",
+      "slug": "video-upscale-4x"
+    },
+    {
+      "workflow_id": "V7WF_06_首尾帧_H3",
+      "version": "1.0.0",
+      "category": "video-h3",
+      "classification": "B",
+      "model_count": 3,
+      "custom_nodes": [
+        "comfyui-minimax-h3-audio-T8"
+      ],
+      "path": "minimax-h3-first-last-frame/1.0.0",
+      "slug": "minimax-h3-first-last-frame"
+    },
+    {
+      "workflow_id": "V7WF_07_比脸质检",
+      "version": "1.0.0",
+      "category": "utility",
+      "classification": "B",
+      "model_count": 0,
+      "custom_nodes": [
+        "ComfyUI-MRV7QA",
+        "ComfyUI-VideoHelperSuite"
+      ],
+      "path": "face-match-video-qc/1.0.0",
+      "slug": "face-match-video-qc"
+    },
+    {
+      "workflow_id": "V7WF_09_台词配音_Qwen3TTS",
+      "version": "1.0.0",
+      "category": "audio-tts",
+      "classification": "B",
+      "model_count": 0,
+      "custom_nodes": [
+        "ComfyUI built-in/audio nodes (verify)",
+        "ComfyUI-Qwen3-TTS"
+      ],
+      "path": "qwen3-tts-custom-voice/1.0.0",
+      "slug": "qwen3-tts-custom-voice"
+    },
+    {
+      "workflow_id": "V7WF_11_穿帮检测",
+      "version": "1.0.0",
+      "category": "utility",
+      "classification": "B",
+      "model_count": 0,
+      "custom_nodes": [
+        "ComfyUI-MRV7QA",
+        "ComfyUI-VideoHelperSuite"
+      ],
+      "path": "shot-check-qc/1.0.0",
+      "slug": "shot-check-qc"
+    },
+    {
+      "workflow_id": "V7WF_12_多角色比脸",
+      "version": "1.0.0",
+      "category": "utility",
+      "classification": "B",
+      "model_count": 0,
+      "custom_nodes": [
+        "ComfyUI-MRV7QA"
+      ],
+      "path": "multi-face-match-qc/1.0.0",
+      "slug": "multi-face-match-qc"
+    },
+    {
+      "workflow_id": "V7WF_13_清晰度质检",
+      "version": "1.0.0",
+      "category": "utility",
+      "classification": "B",
+      "model_count": 0,
+      "custom_nodes": [
+        "ComfyUI-MRV7QA",
+        "ComfyUI-VideoHelperSuite"
+      ],
+      "path": "sharpness-qc/1.0.0",
+      "slug": "sharpness-qc"
+    },
+    {
+      "workflow_id": "V7WF_15_出图_QwenImage",
+      "version": "1.0.0",
+      "category": "image",
+      "classification": "A",
+      "model_count": 3,
+      "custom_nodes": [],
+      "path": "qwen-image-txt2img/1.0.0",
+      "slug": "qwen-image-txt2img"
+    },
+    {
+      "workflow_id": "WD261202_Edit2511验证工作流",
+      "version": "1.0.0",
+      "category": "image",
+      "classification": "B",
+      "model_count": 3,
+      "custom_nodes": [],
+      "path": "qwen-image-edit-2511-validate/1.0.0",
+      "slug": "qwen-image-edit-2511-validate"
+    },
+    {
+      "workflow_id": "WD261202_贴脸验证工作流",
+      "version": "1.0.0",
+      "category": "utility",
+      "classification": "A",
+      "model_count": 0,
+      "custom_nodes": [],
+      "path": "paste-face-validate/1.0.0",
+      "slug": "paste-face-validate"
+    },
+    {
+      "workflow_id": "_legacy_V7WF_01_出图_Flux2_9B",
+      "version": "1.0.0",
+      "category": "image",
+      "classification": "B",
+      "model_count": 3,
+      "custom_nodes": [],
+      "path": "flux2-klein-9b-txt2img-legacy/1.0.0",
+      "slug": "flux2-klein-9b-txt2img-legacy"
+    },
+    {
+      "workflow_id": "_legacy_V7WF_02_锁脸_Flux2_9B",
+      "version": "1.0.0",
+      "category": "image",
+      "classification": "B",
+      "model_count": 3,
+      "custom_nodes": [],
+      "path": "flux2-klein-9b-face-lock-legacy/1.0.0",
+      "slug": "flux2-klein-9b-face-lock-legacy"
+    }
+  ]
+}

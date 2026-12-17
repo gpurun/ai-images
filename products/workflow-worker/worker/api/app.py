@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import os
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
@@ -17,6 +20,7 @@ from worker.api.schemas import (
     HealthResponse,
     JobCreate,
     JobCreateResponse,
+    JobError,
     JobRecord,
     JobStatus,
     WorkflowSyncRequest,
@@ -24,6 +28,8 @@ from worker.api.schemas import (
 )
 from worker.comfy.process import ComfyProcess
 from worker.config import Settings, get_settings
+from worker.db.engine import get_session_factory, init_db
+from worker.db.repo import JobRepository
 from worker.pipeline.runner import JobRunner
 from worker.util.errors import AuthError
 from worker.workflow.fetcher import WorkflowFetcher
@@ -35,28 +41,59 @@ def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _row_to_record(row: Any) -> JobRecord:
+    return JobRecord(
+        job_id=row.job_id,
+        run_id=row.run_id,
+        workflow_id=row.workflow_id,
+        workflow_version=row.workflow_version,
+        status=JobStatus(row.status),
+        stage=row.stage,
+        error=JobError.model_validate(row.error) if row.error else None,
+        output=row.output,
+        created_at=row.created_at,
+        started_at=row.started_at,
+        finished_at=row.finished_at,
+        comfy_prompt_id=row.comfy_prompt_id,
+    )
+
+
 def create_app(
     settings: Settings | None = None,
     *,
     runner: JobRunner | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
-    app = FastAPI(title="workflow-worker", version=__version__, docs_url=None, redoc_url=None)
-
     jobs: dict[str, JobRecord] = {}
     tasks: dict[str, asyncio.Task[Any]] = {}
     lock = asyncio.Lock()
+    comfy = ComfyProcess(settings)
+    repo_ref: dict[str, JobRepository | None] = {"repo": None}
 
-    def _store_update(record: JobRecord) -> None:
+    async def _store_update(record: JobRecord) -> None:
         jobs[record.job_id] = record
+        repo = repo_ref["repo"]
+        if repo is not None:
+            await repo.upsert(record)
 
     job_runner = runner or JobRunner(settings, on_update=_store_update)
-    comfy = ComfyProcess(settings)
 
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        settings.ensure_local_dirs()
+        await init_db(settings.database_url)
+        repo = JobRepository(get_session_factory(settings.database_url))
+        repo_ref["repo"] = repo
+        app.state.repo = repo
+        app.state.runner._repo = repo  # type: ignore[attr-defined]
+        yield
+
+    app = FastAPI(title="workflow-worker", version=__version__, docs_url=None, redoc_url=None, lifespan=lifespan)
     app.state.settings = settings
     app.state.jobs = jobs
     app.state.runner = job_runner
     app.state.comfy = comfy
+    app.state.tasks = tasks
 
     @app.get("/healthz", response_model=HealthResponse)
     async def healthz() -> HealthResponse:
@@ -72,21 +109,28 @@ def create_app(
             cache_ok = False
         ready = await comfy.is_ready()
         status = "ok" if ready and cache_ok else "degraded"
-        return HealthResponse(
-            status=status,
-            comfyui_ready=ready,
-            cache_writable=cache_ok,
-            version=__version__,
-        )
+        return HealthResponse(status=status, comfyui_ready=ready, cache_writable=cache_ok, version=__version__)
+
+    @app.get("/internal/workflows")
+    async def list_workflows() -> dict[str, Any]:
+        """List local workflow bundles when WORKFLOW_BUNDLE_LOCAL_DIR is configured."""
+        root = (settings.workflow_bundle_local_dir or "").strip()
+        if not root:
+            return {"bundles": [], "source": "remote"}
+        base = Path(root)
+        index = base / "index.json"
+        if index.is_file():
+            return {"source": "local", **json.loads(index.read_text(encoding="utf-8"))}
+        bundles: list[dict[str, Any]] = []
+        for wf_json in sorted(base.glob("*/1.0.0/workflow.json")):
+            wf_id = wf_json.parents[1].name
+            bundles.append({"workflow_id": wf_id, "version": "1.0.0", "path": f"{wf_id}/1.0.0"})
+        return {"source": "local", "bundles": bundles}
 
     @app.post("/internal/jobs", response_model=JobCreateResponse)
     async def create_job(body: JobCreate) -> JobCreateResponse:
         try:
-            verify_job_token(
-                body.token,
-                settings.job_token_hmac_secret,
-                expected=body,
-            )
+            verify_job_token(body.token, settings.job_token_hmac_secret, expected=body)
         except AuthError as exc:
             raise HTTPException(status_code=401, detail=str(exc)) from exc
 
@@ -94,6 +138,13 @@ def create_app(
             if body.job_id in jobs:
                 existing = jobs[body.job_id]
                 return JobCreateResponse(job_id=existing.job_id, status=existing.status)
+            repo = repo_ref["repo"]
+            if repo is not None:
+                row = await repo.get(body.job_id)
+                if row is not None:
+                    existing = _row_to_record(row)
+                    jobs[body.job_id] = existing
+                    return JobCreateResponse(job_id=existing.job_id, status=existing.status)
             record = JobRecord(
                 job_id=body.job_id,
                 run_id=body.run_id,
@@ -103,6 +154,8 @@ def create_app(
                 created_at=_utcnow(),
             )
             jobs[body.job_id] = record
+            if repo is not None:
+                await repo.upsert(record, payload=body.model_dump(mode="json"))
 
         task = asyncio.create_task(job_runner.run(body, record), name=f"job-{body.job_id}")
         tasks[body.job_id] = task
@@ -119,13 +172,25 @@ def create_app(
     @app.get("/internal/jobs/{job_id}", response_model=JobRecord)
     async def get_job(job_id: str) -> JobRecord:
         record = jobs.get(job_id)
-        if record is None:
-            raise HTTPException(status_code=404, detail="job not found")
-        return record
+        if record is not None:
+            return record
+        repo = repo_ref["repo"]
+        if repo is not None:
+            row = await repo.get(job_id)
+            if row is not None:
+                return _row_to_record(row)
+        raise HTTPException(status_code=404, detail="job not found")
 
     @app.post("/internal/jobs/{job_id}/cancel", response_model=JobRecord)
     async def cancel_job(job_id: str) -> JobRecord:
         record = jobs.get(job_id)
+        if record is None:
+            repo = repo_ref["repo"]
+            if repo is not None:
+                row = await repo.get(job_id)
+                if row is not None:
+                    record = _row_to_record(row)
+                    jobs[job_id] = record
         if record is None:
             raise HTTPException(status_code=404, detail="job not found")
         task = tasks.get(job_id)
@@ -135,6 +200,9 @@ def create_app(
             record.status = JobStatus.cancelled
             record.finished_at = _utcnow()
             record.stage = "cancelled"
+            repo = repo_ref["repo"]
+            if repo is not None:
+                await repo.upsert(record)
         return record
 
     @app.post("/internal/workflows/sync", response_model=WorkflowSyncResponse)

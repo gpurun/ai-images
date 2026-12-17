@@ -1,0 +1,165 @@
+{
+  "workflow_id": "V7WF_11_穿帮检测",
+  "version": "1.0.0",
+  "title": "视频穿帮/镜头质量检测",
+  "description": "用 MRShotCheck 检测模糊、暗场、亮场、闪烁、人脸数异常等穿帮问题，输出预览图和文本报告。",
+  "inputs": [
+    {
+      "name": "video",
+      "type": "string",
+      "default": "mr_lip_male_00001_.mp4",
+      "description": "输入视频文件名，需在 ComfyUI input 目录可访问。",
+      "target": {
+        "node_id": "1",
+        "input": "video"
+      }
+    },
+    {
+      "name": "force_rate",
+      "type": "integer",
+      "default": 0,
+      "description": "加载视频时强制帧率，0 表示保持原始。",
+      "target": {
+        "node_id": "1",
+        "input": "force_rate"
+      }
+    },
+    {
+      "name": "frame_load_cap",
+      "type": "integer",
+      "default": 0,
+      "description": "最多加载帧数，0 表示不限制；调试时建议设小值。",
+      "target": {
+        "node_id": "1",
+        "input": "frame_load_cap"
+      }
+    },
+    {
+      "name": "skip_first_frames",
+      "type": "integer",
+      "default": 0,
+      "description": "跳过开头帧数。",
+      "target": {
+        "node_id": "1",
+        "input": "skip_first_frames"
+      }
+    },
+    {
+      "name": "select_every_nth",
+      "type": "integer",
+      "default": 1,
+      "description": "每隔 N 帧取 1 帧，1 表示全取。",
+      "target": {
+        "node_id": "1",
+        "input": "select_every_nth"
+      }
+    },
+    {
+      "name": "blur_thresh",
+      "type": "number",
+      "default": 0.0,
+      "description": "模糊检测阈值。",
+      "target": {
+        "node_id": "2",
+        "input": "blur_thresh"
+      }
+    },
+    {
+      "name": "dark_thresh",
+      "type": "integer",
+      "default": 22,
+      "description": "暗场判定阈值。",
+      "target": {
+        "node_id": "2",
+        "input": "dark_thresh"
+      }
+    },
+    {
+      "name": "bright_thresh",
+      "type": "integer",
+      "default": 236,
+      "description": "亮场判定阈值。",
+      "target": {
+        "node_id": "2",
+        "input": "bright_thresh"
+      }
+    },
+    {
+      "name": "flash_thresh",
+      "type": "number",
+      "default": 45.0,
+      "description": "闪烁检测阈值。",
+      "target": {
+        "node_id": "2",
+        "input": "flash_thresh"
+      }
+    },
+    {
+      "name": "max_faces",
+      "type": "integer",
+      "default": 3,
+      "description": "允许的最大人脸数。",
+      "target": {
+        "node_id": "2",
+        "input": "max_faces"
+      }
+    },
+    {
+      "name": "expect_face",
+      "type": "boolean",
+      "default": true,
+      "description": "是否期望画面中出现人脸。",
+      "target": {
+        "node_id": "2",
+        "input": "expect_face"
+      }
+    },
+    {
+      "name": "max_frames",
+      "type": "integer",
+      "default": 0,
+      "description": "最大检测帧数，0 表示全部。",
+      "target": {
+        "node_id": "2",
+        "input": "max_frames"
+      }
+    },
+    {
+      "name": "draw_preview",
+      "type": "boolean",
+      "default": true,
+      "description": "是否绘制可视化预览。",
+      "target": {
+        "node_id": "2",
+        "input": "draw_preview"
+      }
+    },
+    {
+      "name": "report_prefix",
+      "type": "string",
+      "default": "mr_qa/shot_report",
+      "description": "质检报告文件名前缀。",
+      "target": {
+        "node_id": "2",
+        "input": "report_prefix"
+      }
+    },
+    {
+      "name": "preview_prefix",
+      "type": "string",
+      "default": "mr_qa/shot_preview",
+      "description": "质检预览图文件名前缀。",
+      "target": {
+        "node_id": "3",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "预览图（前缀 `mr_qa/shot_preview`）和报告（前缀 `mr_qa/shot_report`）。"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "service-model-list",
+  "models": [
+    {
+      "name": "jev-27b-vl",
+      "repo": "autotrust/JEV-27B-VL",
+      "revision": "main",
+      "files": ["**/*"],
+      "target": "/models/JEV-27B-VL",
+      "sha256": null,
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "kind": "service-params",
+  "runtime": "comfyui",
+  "defaults": {"COMFYUI_PORT": 8188, "AUTO_DOWNLOAD_WEIGHTS": 0},
+  "api": {"base_url": "http://localhost:8188", "ui": "/", "health": "/system_stats", "submit": "/prompt", "query": "/history/{prompt_id}", "workflow_required": true},
+  "example_params": {"task": "ref2v", "prompt": "a cat turns its head", "seed": 42, "num_frames": 129, "steps": 8}
+}

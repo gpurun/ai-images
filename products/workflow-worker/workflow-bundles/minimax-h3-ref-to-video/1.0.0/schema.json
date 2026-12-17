@@ -1,0 +1,175 @@
+{
+  "workflow_id": "V7WF_03_出片_H3",
+  "version": "1.0.0",
+  "title": "MiniMax H3 参考图生视频（含音频）",
+  "description": "4 张参考图 + 文本提示词驱动 MiniMax H3 生成视频，同时解码视频 latent 与音频 latent，最终封装为带音频的视频。",
+  "inputs": [
+    {
+      "name": "prompt",
+      "type": "string",
+      "default": "%PROMPT%",
+      "description": "正向提示词/生成指令，替换工作流中的占位符或固定文本。",
+      "target": {
+        "node_id": "22",
+        "input": "prompt"
+      }
+    },
+    {
+      "name": "width",
+      "type": "integer",
+      "default": 608,
+      "description": "输出宽度（像素）。Flux2 新版会同步更新 latent 与 scheduler。",
+      "target": {
+        "node_id": "22",
+        "input": "width"
+      }
+    },
+    {
+      "name": "height",
+      "type": "integer",
+      "default": 1056,
+      "description": "输出高度（像素）。Flux2 新版会同步更新 latent 与 scheduler。",
+      "target": {
+        "node_id": "22",
+        "input": "height"
+      }
+    },
+    {
+      "name": "length",
+      "type": "integer",
+      "default": 96,
+      "description": "生成视频帧数。",
+      "target": {
+        "node_id": "22",
+        "input": "length"
+      }
+    },
+    {
+      "name": "ref_image_size",
+      "type": "string",
+      "default": "match",
+      "description": "参考图尺寸策略，默认 match。",
+      "target": {
+        "node_id": "22",
+        "input": "ref_image_size"
+      }
+    },
+    {
+      "name": "ref_image_1",
+      "type": "string",
+      "default": "ref_1.png",
+      "description": "第 1 张参考图，需已放入 ComfyUI input 目录。",
+      "target": {
+        "node_id": "30",
+        "input": "image"
+      }
+    },
+    {
+      "name": "ref_image_2",
+      "type": "string",
+      "default": "ref_2.png",
+      "description": "第 2 张参考图，需已放入 ComfyUI input 目录。",
+      "target": {
+        "node_id": "31",
+        "input": "image"
+      }
+    },
+    {
+      "name": "ref_image_3",
+      "type": "string",
+      "default": "ref_3.png",
+      "description": "第 3 张参考图，需已放入 ComfyUI input 目录。",
+      "target": {
+        "node_id": "32",
+        "input": "image"
+      }
+    },
+    {
+      "name": "ref_image_4",
+      "type": "string",
+      "default": "ref_4.png",
+      "description": "第 4 张参考图，需已放入 ComfyUI input 目录。",
+      "target": {
+        "node_id": "33",
+        "input": "image"
+      }
+    },
+    {
+      "name": "seed",
+      "type": "integer",
+      "default": 0,
+      "description": "随机种子，固定后可复现结果。Flux/H3 新版对应 noise_seed。",
+      "target": {
+        "node_id": "11",
+        "input": "noise_seed"
+      }
+    },
+    {
+      "name": "steps",
+      "type": "integer",
+      "default": 20,
+      "description": "采样步数，越大越精细但更慢。",
+      "target": {
+        "node_id": "14",
+        "input": "steps"
+      }
+    },
+    {
+      "name": "scheduler",
+      "type": "string",
+      "default": "simple",
+      "description": "调度器名称，如 simple。",
+      "target": {
+        "node_id": "14",
+        "input": "scheduler"
+      }
+    },
+    {
+      "name": "denoise",
+      "type": "integer",
+      "default": 1,
+      "description": "去噪强度，1.0 表示完全重生成。",
+      "target": {
+        "node_id": "14",
+        "input": "denoise"
+      }
+    },
+    {
+      "name": "sampler",
+      "type": "string",
+      "default": "euler",
+      "description": "采样器名称，如 euler。",
+      "target": {
+        "node_id": "13",
+        "input": "sampler_name"
+      }
+    },
+    {
+      "name": "fps",
+      "type": "integer",
+      "default": 24,
+      "description": "输出视频帧率。",
+      "target": {
+        "node_id": "9",
+        "input": "fps"
+      }
+    },
+    {
+      "name": "filename_prefix",
+      "type": "string",
+      "default": "v7wf/h3",
+      "description": "输出文件名前缀。",
+      "target": {
+        "node_id": "10",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "视频文件，默认前缀 `v7wf/h3`，format=auto。"
+    }
+  ]
+}

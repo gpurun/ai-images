@@ -1,0 +1,33 @@
+{
+  "workflow_id": "V7WF_04_对口型_H3",
+  "version": "1.0.0",
+  "source_file": "V7WF_04_对口型_H3.api.json",
+  "category": "video-h3",
+  "gpu": "24GB+",
+  "timeout_seconds": 1800,
+  "custom_nodes": [
+    "ComfyUI-VideoHelperSuite",
+    "TODO: confirm provider for ComfyMathExpression",
+    "comfyui-minimax-h3-audio-T8"
+  ],
+  "class_types": [
+    "BasicGuider",
+    "BasicScheduler",
+    "CLIPLoader",
+    "ComfyMathExpression",
+    "CreateVideo",
+    "KSamplerSelect",
+    "LoadImage",
+    "MiniMaxH3AddGuide",
+    "MiniMaxH3ReferenceToVideo",
+    "RandomNoise",
+    "SamplerCustomAdvanced",
+    "SaveVideo",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEDecodeAudio",
+    "VAELoader",
+    "VHS_LoadAudio"
+  ],
+  "notes": "Converted from WD261202; verify model sources/sha256 and runtime compatibility before production."
+}

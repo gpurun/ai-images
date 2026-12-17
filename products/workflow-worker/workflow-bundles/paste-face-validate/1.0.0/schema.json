@@ -1,0 +1,95 @@
+{
+  "workflow_id": "WD261202_贴脸验证工作流",
+  "version": "1.0.0",
+  "title": "贴脸图像合成验证（无模型）",
+  "description": "加载底图、人脸图与遮罩图，用 ImageCompositeMasked 把人脸按指定坐标贴到底图并按红色通道遮罩融合。无模型推理，适合做worker/ComfyUI链路冒烟。",
+  "inputs": [
+    {
+      "name": "base_image",
+      "type": "string",
+      "default": "WD261202_paste_base.png",
+      "description": "贴脸合成底图文件名。",
+      "target": {
+        "node_id": "1",
+        "input": "image"
+      }
+    },
+    {
+      "name": "face_image",
+      "type": "string",
+      "default": "WD261202_paste_face.png",
+      "description": "人脸/口型参考图文件名。",
+      "target": {
+        "node_id": "2",
+        "input": "image"
+      }
+    },
+    {
+      "name": "mask_image",
+      "type": "string",
+      "default": "WD261202_paste_mask.png",
+      "description": "贴脸合成遮罩图文件名。",
+      "target": {
+        "node_id": "3",
+        "input": "image"
+      }
+    },
+    {
+      "name": "mask_channel",
+      "type": "string",
+      "default": "red",
+      "description": "遮罩读取通道，如 red。",
+      "target": {
+        "node_id": "3",
+        "input": "channel"
+      }
+    },
+    {
+      "name": "x",
+      "type": "integer",
+      "default": 288,
+      "description": "人脸图粘贴到左上角的 x 像素坐标。",
+      "target": {
+        "node_id": "4",
+        "input": "x"
+      }
+    },
+    {
+      "name": "y",
+      "type": "integer",
+      "default": 112,
+      "description": "人脸图粘贴到左上角的 y 像素坐标。",
+      "target": {
+        "node_id": "4",
+        "input": "y"
+      }
+    },
+    {
+      "name": "resize_source",
+      "type": "boolean",
+      "default": false,
+      "description": "粘贴前是否缩放源图到目标尺寸。",
+      "target": {
+        "node_id": "4",
+        "input": "resize_source"
+      }
+    },
+    {
+      "name": "filename_prefix",
+      "type": "string",
+      "default": "WD261202/paste_test",
+      "description": "输出文件名前缀。",
+      "target": {
+        "node_id": "5",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "图片文件，默认前缀 `WD261202/paste_test`。"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "kind": "service-params",
+  "runtime": "vllm",
+  "defaults": {"VLLM_PORT": 8000, "TP_SIZE": 2, "MAX_NUM_SEQS": 8, "CONTEXT_LENGTH": 32768},
+  "api": {
+    "base_url": "http://localhost:8000",
+    "models": "/v1/models",
+    "decide": "/v1/decide",
+    "decide_info": "/v1/decide/info",
+    "chat": "/v1/chat/completions"
+  },
+  "example_params": {"kind": "choice", "state": "The user is comparing two plans.", "question": "Which plan should be shown first?", "options": ["plan_a", "plan_b"]}
+}

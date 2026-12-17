@@ -1,0 +1,20 @@
+{
+  "workflow_id": "V7WF_07_比脸质检",
+  "version": "1.0.0",
+  "source_file": "V7WF_07_比脸质检.api.json",
+  "category": "utility",
+  "gpu": "16GB+",
+  "timeout_seconds": 600,
+  "custom_nodes": [
+    "ComfyUI-MRV7QA",
+    "ComfyUI-VideoHelperSuite"
+  ],
+  "class_types": [
+    "ImageFromBatch",
+    "MRFaceMatch",
+    "PreviewAny",
+    "VHS_LoadVideo",
+    "VHS_VideoCombine"
+  ],
+  "notes": "Converted from WD261202; verify model sources/sha256 and runtime compatibility before production."
+}

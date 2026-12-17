@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_05_超分_4x",
+  "version": "1.0.0",
+  "bindings": {
+    "video": {
+      "node_id": "1",
+      "input": "video"
+    },
+    "force_rate": {
+      "node_id": "1",
+      "input": "force_rate"
+    },
+    "frame_load_cap": {
+      "node_id": "1",
+      "input": "frame_load_cap"
+    },
+    "skip_first_frames": {
+      "node_id": "1",
+      "input": "skip_first_frames"
+    },
+    "select_every_nth": {
+      "node_id": "1",
+      "input": "select_every_nth"
+    },
+    "upscale_model": {
+      "node_id": "2",
+      "input": "model_name"
+    },
+    "per_batch": {
+      "node_id": "3",
+      "input": "per_batch"
+    },
+    "precision": {
+      "node_id": "3",
+      "input": "precision"
+    },
+    "width": {
+      "node_id": "4",
+      "input": "width"
+    },
+    "height": {
+      "node_id": "4",
+      "input": "height"
+    },
+    "crop": {
+      "node_id": "4",
+      "input": "crop"
+    },
+    "fps": {
+      "node_id": "5",
+      "input": "frame_rate"
+    },
+    "format": {
+      "node_id": "5",
+      "input": "format"
+    },
+    "filename_prefix": {
+      "node_id": "5",
+      "input": "filename_prefix"
+    }
+  }
+}

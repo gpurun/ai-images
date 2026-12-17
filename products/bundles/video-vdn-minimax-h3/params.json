@@ -1,0 +1,10 @@
+{
+  "kind": "service-params",
+  "runtime": "vdn-serve",
+  "defaults": {"SERVE_MODE": "sglang", "AUTO_DOWNLOAD_WEIGHTS": 0, "QUANTIZATION": "fp8"},
+  "api": {
+    "sglang": {"base_url": "http://localhost:30010", "health": "/health", "generate": "/generate", "method": "POST"},
+    "diffusers": {"base_url": "http://localhost:8000", "health": "/health", "generate": "/generate", "download": "/download/{filename}", "method": "POST"}
+  },
+  "example_params": {"prompt": "a quiet forest at sunrise", "num_frames": 345, "num_inference_steps": 8, "seed": 42}
+}

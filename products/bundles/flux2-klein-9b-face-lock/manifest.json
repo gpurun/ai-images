@@ -1,0 +1,20 @@
+{
+  "workflow_id": "V7WF_02_锁脸_Flux2_9B",
+  "version": "1.0.0",
+  "classification": "B",
+  "name": "V7WF_02_锁脸_Flux2_9B",
+  "runtime": {
+    "image": "product/workflow-worker-wd261202:v0.1-wd261202",
+    "engine": "comfyui"
+  },
+  "files": {
+    "workflow": "workflow.json",
+    "models": "models.json",
+    "resources": "resources.json",
+    "schema": "schema.json",
+    "custom_nodes": "custom_nodes.txt",
+    "params": "params.json"
+  },
+  "slug": "flux2-klein-9b-face-lock",
+  "path": "products/bundles/flux2-klein-9b-face-lock"
+}

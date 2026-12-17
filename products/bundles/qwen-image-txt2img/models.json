@@ -1,0 +1,57 @@
+{
+  "models": [
+    {
+      "name": "qwen_image_fp8_e4m3fn.safetensors",
+      "sha256": null,
+      "target": "diffusion_models/qwen_image_fp8_e4m3fn.safetensors",
+      "sources": {
+        "modelscope": {
+          "repo_id": "Comfy-Org/Qwen-Image_ComfyUI",
+          "path": "split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors",
+          "revision": "master"
+        },
+        "hf": {
+          "repo_id": "Comfy-Org/Qwen-Image_ComfyUI",
+          "path": "split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors",
+          "revision": "main"
+        }
+      }
+    },
+    {
+      "name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "sha256": null,
+      "target": "text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "sources": {
+        "modelscope": {
+          "repo_id": "Comfy-Org/Qwen-Image_ComfyUI",
+          "path": "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+          "revision": "master"
+        },
+        "hf": {
+          "repo_id": "Comfy-Org/Qwen-Image_ComfyUI",
+          "path": "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+          "revision": "main"
+        }
+      },
+      "notes": "Public Comfy-Org Qwen-Image/Edit split-file source (HF/ModelScope equivalent); sha256 not pinned in manifest."
+    },
+    {
+      "name": "qwen_image_vae.safetensors",
+      "sha256": null,
+      "target": "vae/qwen_image_vae.safetensors",
+      "sources": {
+        "modelscope": {
+          "repo_id": "Comfy-Org/Qwen-Image_ComfyUI",
+          "path": "split_files/vae/qwen_image_vae.safetensors",
+          "revision": "master"
+        },
+        "hf": {
+          "repo_id": "Comfy-Org/Qwen-Image_ComfyUI",
+          "path": "split_files/vae/qwen_image_vae.safetensors",
+          "revision": "main"
+        }
+      },
+      "notes": "Public Comfy-Org Qwen-Image/Edit split-file source (HF/ModelScope equivalent); sha256 not pinned in manifest."
+    }
+  ]
+}

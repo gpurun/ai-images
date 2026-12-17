@@ -1,0 +1,135 @@
+{
+  "workflow_id": "WD261202_Edit2511验证工作流",
+  "version": "1.0.0",
+  "title": "Qwen-Image Edit 2511 图片编辑验证",
+  "description": "加载底图，用 Qwen-Image Edit 2511 模型按中文指令编辑图片（如换脸），经 ModelSamplingAuraFlow、CFGNorm、参考 latent 方法后采样输出。",
+  "inputs": [
+    {
+      "name": "image",
+      "type": "string",
+      "default": "WD261202_paste_base.png",
+      "description": "输入图片文件名。",
+      "target": {
+        "node_id": "1",
+        "input": "image"
+      }
+    },
+    {
+      "name": "prompt",
+      "type": "string",
+      "default": "把画面中人物的脸替换成一位40岁的清瘦中国男性，面庞硬朗、皮肤紧实、眼神清亮、黑色短发、没有皱纹和眼袋，保持与参考图一致的面部特征；严格保持原有的明末青灰直裰服装、束发小帽、腰间铜钥匙串、室内油灯与木桌背景、光线、色调、构图、姿势完全不变，只改变面部。写实电影质感。",
+      "description": "正向提示词/生成指令，替换工作流中的占位符或固定文本。",
+      "target": {
+        "node_id": "9",
+        "input": "prompt"
+      }
+    },
+    {
+      "name": "negative_prompt",
+      "type": "string",
+      "default": "",
+      "description": "负向提示词，用于排除不希望出现的内容。",
+      "target": {
+        "node_id": "10",
+        "input": "prompt"
+      }
+    },
+    {
+      "name": "shift",
+      "type": "number",
+      "default": 3.1,
+      "description": "AuraFlow 采样 shift 参数，影响编辑保真度。",
+      "target": {
+        "node_id": "6",
+        "input": "shift"
+      }
+    },
+    {
+      "name": "cfg_norm_strength",
+      "type": "number",
+      "default": 1.0,
+      "description": "CFGNorm 强度。",
+      "target": {
+        "node_id": "7",
+        "input": "strength"
+      }
+    },
+    {
+      "name": "seed",
+      "type": "integer",
+      "default": 2451,
+      "description": "随机种子，固定后可复现结果。Flux/H3 新版对应 noise_seed。",
+      "target": {
+        "node_id": "13",
+        "input": "seed"
+      }
+    },
+    {
+      "name": "steps",
+      "type": "integer",
+      "default": 40,
+      "description": "采样步数，越大越精细但更慢。",
+      "target": {
+        "node_id": "13",
+        "input": "steps"
+      }
+    },
+    {
+      "name": "cfg",
+      "type": "number",
+      "default": 4.0,
+      "description": "Classifier-Free Guidance 强度。",
+      "target": {
+        "node_id": "13",
+        "input": "cfg"
+      }
+    },
+    {
+      "name": "sampler",
+      "type": "string",
+      "default": "euler",
+      "description": "采样器名称，如 euler。",
+      "target": {
+        "node_id": "13",
+        "input": "sampler_name"
+      }
+    },
+    {
+      "name": "scheduler",
+      "type": "string",
+      "default": "simple",
+      "description": "调度器名称，如 simple。",
+      "target": {
+        "node_id": "13",
+        "input": "scheduler"
+      }
+    },
+    {
+      "name": "denoise",
+      "type": "number",
+      "default": 1.0,
+      "description": "去噪强度，1.0 表示完全重生成。",
+      "target": {
+        "node_id": "13",
+        "input": "denoise"
+      }
+    },
+    {
+      "name": "filename_prefix",
+      "type": "string",
+      "default": "WD261202/edit_test",
+      "description": "输出文件名前缀。",
+      "target": {
+        "node_id": "15",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "图片文件，默认前缀 `WD261202/edit_test`。"
+    }
+  ]
+}

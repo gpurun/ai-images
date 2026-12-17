@@ -1,0 +1,48 @@
+{
+  "1": {
+    "class_type": "VHS_LoadVideoPath",
+    "inputs": {
+      "video": "h3_test.mp4",
+      "force_rate": 0,
+      "custom_width": 0,
+      "custom_height": 0,
+      "frame_load_cap": 0,
+      "skip_first_frames": 0,
+      "select_every_nth": 1
+    }
+  },
+  "2": {
+    "class_type": "MRSharpCheck",
+    "inputs": {
+      "images": [
+        "1",
+        0
+      ],
+      "blur_ratio": 0.6,
+      "soft_ratio": 0.72,
+      "every": 3,
+      "max_frames": 0,
+      "draw_preview": true,
+      "report_prefix": "mr_qa/sharp_report"
+    }
+  },
+  "3": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "2",
+        0
+      ],
+      "filename_prefix": "mr_qa/sharp_preview"
+    }
+  },
+  "4": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "2",
+        1
+      ]
+    }
+  }
+}

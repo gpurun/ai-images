@@ -1,0 +1,10 @@
+{
+  "kind": "service",
+  "service_id": "video-vdn-minimax-h3",
+  "version": "1.0.0",
+  "name": "VDN MiniMax H3 Video",
+  "runtime": {"kind": "service", "engine": "vdn-serve", "image": "ghcr.io/gpurun/product/video-vdn-minimax-h3:v1"},
+  "files": {"bundle": "bundle.json", "docker_compose": "docker-compose.yaml", "env": ".env.example", "models": "models.json", "params": "params.json", "schema": "schema.json", "readme": "README.md"},
+  "slug": "video-vdn-minimax-h3",
+  "path": "products/bundles/video-vdn-minimax-h3"
+}

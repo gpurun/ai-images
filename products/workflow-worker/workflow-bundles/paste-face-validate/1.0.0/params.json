@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "workflow_id": "WD261202_贴脸验证工作流",
+  "version": "1.0.0",
+  "bindings": {
+    "base_image": {
+      "node_id": "1",
+      "input": "image"
+    },
+    "face_image": {
+      "node_id": "2",
+      "input": "image"
+    },
+    "mask_image": {
+      "node_id": "3",
+      "input": "image"
+    },
+    "mask_channel": {
+      "node_id": "3",
+      "input": "channel"
+    },
+    "x": {
+      "node_id": "4",
+      "input": "x"
+    },
+    "y": {
+      "node_id": "4",
+      "input": "y"
+    },
+    "resize_source": {
+      "node_id": "4",
+      "input": "resize_source"
+    },
+    "filename_prefix": {
+      "node_id": "5",
+      "input": "filename_prefix"
+    }
+  }
+}

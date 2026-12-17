@@ -1,0 +1,8 @@
+{
+  "kind": "service",
+  "service_id": "video-minimax-h3-singularity",
+  "version": "1.0.0",
+  "runtime_image": "ghcr.io/gpurun/product/video-minimax-h3-singularity:v1",
+  "source_product": "products/video-minimax-h3-singularity",
+  "files": {"docker_compose": "docker-compose.yaml", "env": ".env.example", "models": "models.json", "params": "params.json", "schema": "schema.json", "readme": "README.md"}
+}

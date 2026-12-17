@@ -1,0 +1,70 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "h3_ref_guyan_face.png"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "h3_ref_linxia_face.png"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "mr_two_faces.png"
+    }
+  },
+  "4": {
+    "class_type": "ImageBatch",
+    "inputs": {
+      "image1": [
+        "1",
+        0
+      ],
+      "image2": [
+        "2",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "MRFaceMatchMulti",
+    "inputs": {
+      "images": [
+        "3",
+        0
+      ],
+      "reference": [
+        "4",
+        0
+      ],
+      "names": "顾言,林夏",
+      "threshold": 0.45,
+      "max_frames": 0,
+      "draw_preview": true,
+      "report_prefix": "mr_qa/multi_report"
+    }
+  },
+  "6": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "5",
+        0
+      ],
+      "filename_prefix": "mr_multi/mr_multi"
+    }
+  },
+  "7": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "5",
+        1
+      ]
+    }
+  }
+}

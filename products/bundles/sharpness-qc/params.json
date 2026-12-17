@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_13_清晰度质检",
+  "version": "1.0.0",
+  "bindings": {
+    "video": {
+      "node_id": "1",
+      "input": "video"
+    },
+    "force_rate": {
+      "node_id": "1",
+      "input": "force_rate"
+    },
+    "frame_load_cap": {
+      "node_id": "1",
+      "input": "frame_load_cap"
+    },
+    "skip_first_frames": {
+      "node_id": "1",
+      "input": "skip_first_frames"
+    },
+    "select_every_nth": {
+      "node_id": "1",
+      "input": "select_every_nth"
+    },
+    "blur_ratio": {
+      "node_id": "2",
+      "input": "blur_ratio"
+    },
+    "soft_ratio": {
+      "node_id": "2",
+      "input": "soft_ratio"
+    },
+    "every": {
+      "node_id": "2",
+      "input": "every"
+    },
+    "max_frames": {
+      "node_id": "2",
+      "input": "max_frames"
+    },
+    "draw_preview": {
+      "node_id": "2",
+      "input": "draw_preview"
+    },
+    "report_prefix": {
+      "node_id": "2",
+      "input": "report_prefix"
+    },
+    "preview_prefix": {
+      "node_id": "3",
+      "input": "filename_prefix"
+    }
+  }
+}

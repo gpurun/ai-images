@@ -1,0 +1,39 @@
+name: video-vdn-minimax-h3
+services:
+  video-vdn-minimax-h3:
+    image: ghcr.io/gpurun/product/video-vdn-minimax-h3:v1
+    container_name: video-vdn-minimax-h3
+    restart: unless-stopped
+    ports:
+      - "${SGLANG_PORT:-30010}:30010"
+      - "${DIFFUSERS_PORT:-8000}:8000"
+    volumes:
+      - "${MODELS_DIR:-./models}:/models"
+      - "${OUTPUT_DIR:-./output}:/output"
+      - "${INPUT_DIR:-./input}:/input"
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+      - HF_ENDPOINT=${HF_ENDPOINT:-https://huggingface.co}
+      - AUTO_DOWNLOAD_WEIGHTS=${AUTO_DOWNLOAD_WEIGHTS:-0}
+      - MODEL_PATH=/models
+      - CKPT_DIR=/models/ckpts
+      - SERVE_MODE=${SERVE_MODE:-sglang}
+      - NUM_GPUS=${NUM_GPUS:-1}
+      - QUANTIZATION=${QUANTIZATION:-fp8}
+      - ATTENTION_BACKEND=${ATTENTION_BACKEND:-hybrid_window_attn_h3}
+      - PERFORMANCE_MODE=${PERFORMANCE_MODE:-speed}
+      - WARMUP_FRAMES=${WARMUP_FRAMES:-345}
+      - WARMUP_RESOLUTION=${WARMUP_RESOLUTION:-1344x768}
+      - SGLANG_PORT=30010
+      - DIFFUSERS_PORT=8000
+      - OFFLOAD_DIT=${OFFLOAD_DIT:-0}
+    command: ["serve"]
+    ipc: host
+    shm_size: 64gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

@@ -1,0 +1,23 @@
+{
+  "kind": "service-model-list",
+  "models": [
+    {
+      "name": "deepseek-v4-1",
+      "repo": "deepseek-ai/DeepSeek-V4.1",
+      "revision": "main",
+      "files": ["**/*"],
+      "target": "/root/.cache/huggingface",
+      "sha256": null,
+      "required": true
+    },
+    {
+      "name": "deepseek-v4-1-flash-gguf",
+      "repo": "vcruz305/DeepSeek-V4.1-Flash-GGUF",
+      "revision": "main",
+      "files": ["*.gguf"],
+      "target": "/models/ollama",
+      "sha256": null,
+      "required": false
+    }
+  ]
+}

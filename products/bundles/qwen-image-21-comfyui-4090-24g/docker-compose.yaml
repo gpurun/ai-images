@@ -1,0 +1,30 @@
+name: qwen-image-21-comfyui-4090-24g
+services:
+  qwen-image-21-comfyui-4090-24g:
+    image: ghcr.io/gpurun/product/image-qwen-image-21-comfyui-4090-24g:v1
+    container_name: qwen-image-21-comfyui-4090-24g
+    restart: unless-stopped
+    ports:
+      - "${COMFYUI_PORT:-8188}:8188"
+    volumes:
+      - "${MODELS_DIR:-./models}:/models"
+      - "${OUTPUT_DIR:-./output}:/output"
+      - "${INPUT_DIR:-./input}:/input"
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+      - AUTO_DOWNLOAD_WEIGHTS=${AUTO_DOWNLOAD_WEIGHTS:-0}
+      - MODEL_PATH=/models
+      - WEIGHTS_ROOT=/models
+      - VARIANT=4090-24g
+      - QUANT_MODE=fp8
+      - DEFAULT_WIDTH=1024
+      - DEFAULT_HEIGHT=1024
+    command: ["serve"]
+    shm_size: 16gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

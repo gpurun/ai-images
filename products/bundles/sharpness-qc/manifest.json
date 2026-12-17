@@ -1,0 +1,20 @@
+{
+  "workflow_id": "V7WF_13_清晰度质检",
+  "version": "1.0.0",
+  "classification": "B",
+  "name": "V7WF_13_清晰度质检",
+  "runtime": {
+    "image": "product/workflow-worker-wd261202:v0.1-wd261202",
+    "engine": "comfyui"
+  },
+  "files": {
+    "workflow": "workflow.json",
+    "models": "models.json",
+    "resources": "resources.json",
+    "schema": "schema.json",
+    "custom_nodes": "custom_nodes.txt",
+    "params": "params.json"
+  },
+  "slug": "sharpness-qc",
+  "path": "products/bundles/sharpness-qc"
+}

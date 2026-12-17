@@ -216,6 +216,15 @@ build_products() {
     "${PRODUCT_WORKFLOW_WORKER_TAG}" \
     "${comfyui_image}"
 
+  # WD261202 dynamic workflow worker (WD custom nodes + converted bundles)
+  build_image \
+    "products/workflow-worker-wd261202" \
+    "product" \
+    "workflow-worker-wd261202" \
+    "${PRODUCT_WORKFLOW_WORKER_WD261202_TAG}" \
+    "${comfyui_image}" \
+    "."
+
   # Qwen-Image-2.1 Diffusers products
   build_image \
     "products/image-qwen-image-21-diffusers-4090-24g" \
@@ -332,6 +341,11 @@ build_single() {
       local comfy
       [[ -n "${IMAGE_REGISTRY}" ]] && comfy="${IMAGE_REGISTRY}/engine/comfyui:${COMFYUI_TAG}" || comfy="engine/comfyui:${COMFYUI_TAG}"
       build_image "products/workflow-worker" "product" "workflow-worker" "${PRODUCT_WORKFLOW_WORKER_TAG}" "${comfy}"
+      ;;
+    products/workflow-worker-wd261202)
+      local comfy
+      [[ -n "${IMAGE_REGISTRY}" ]] && comfy="${IMAGE_REGISTRY}/engine/comfyui:${COMFYUI_TAG}" || comfy="engine/comfyui:${COMFYUI_TAG}"
+      build_image "products/workflow-worker-wd261202" "product" "workflow-worker-wd261202" "${PRODUCT_WORKFLOW_WORKER_WD261202_TAG}" "${comfy}" "."
       ;;
     engines/diffusers-api)
       local py_ml

@@ -1,0 +1,7 @@
+{
+  "kind": "service-params",
+  "runtime": "diffusers-api",
+  "defaults": {"DIFFUSERS_PORT": 8000, "AUTO_DOWNLOAD_WEIGHTS": 0},
+  "api": {"base_url": "http://localhost:8000", "health": "/health", "generate": "/generate", "method": "POST"},
+  "example_params": {"prompt": "a cat on grass, high detail", "width": 2048, "height": 2048, "num_inference_steps": 28, "guidance_scale": 7.0}
+}

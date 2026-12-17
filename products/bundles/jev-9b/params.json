@@ -1,0 +1,13 @@
+{
+  "kind": "service-params",
+  "runtime": "vllm",
+  "defaults": {"VLLM_PORT": 8000, "TP_SIZE": 1, "MAX_NUM_SEQS": 8, "CONTEXT_LENGTH": 8192},
+  "api": {
+    "base_url": "http://localhost:8000",
+    "models": "/v1/models",
+    "decide": "/v1/decide",
+    "decide_info": "/v1/decide/info",
+    "chat": "/v1/chat/completions"
+  },
+  "example_params": {"kind": "choice", "state": "User clicked help twice.", "question": "Should we show onboarding?", "options": ["yes", "no"]}
+}

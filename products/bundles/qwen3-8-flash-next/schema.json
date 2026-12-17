@@ -1,0 +1,14 @@
+{
+  "kind": "service-schema",
+  "inputs": {
+    "HF_TOKEN": {"type": "string", "default": "", "description": "Hugging Face token for gated downloads."},
+    "HF_CACHE_DIR": {"type": "string", "default": "~/.cache/huggingface", "description": "Host HF cache mounted into the container."},
+    "SGLANG_PORT": {"type": "integer", "default": 30000, "description": "Host port for the OpenAI-compatible API."},
+    "MODEL_PATH": {"type": "string", "default": "Qwen/Qwen3.8-Flash-Next", "description": "Model repo or local path."},
+    "SERVED_MODEL_NAME": {"type": "string", "default": "Qwen3.8-Flash-Next", "description": "Model name exposed by the API."},
+    "TP_SIZE": {"type": "integer", "default": 1, "description": "Tensor parallel size."},
+    "CONTEXT_LENGTH": {"type": "integer", "default": 131072, "description": "Maximum context length."},
+    "REASONING_PARSER": {"type": "string", "default": "qwen3", "description": "Reasoning output parser."}
+  },
+  "outputs": {"type": "openai-chat-completions"}
+}

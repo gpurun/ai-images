@@ -1,0 +1,10 @@
+# WD261202_贴脸验证工作流
+
+- Source: `WD261202_贴脸验证工作流.api.json`
+- Version: `1.0.0`
+- Category: `utility`
+- Classification: `A`
+- Models: 0
+
+This bundle was auto-converted from `WD261202/wd_backup_pack/workflows/` for the workflow-worker dynamic loading pipeline.
+Verify model sources/sha256, input schema, and ComfyUI/node compatibility before production.

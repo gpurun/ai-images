@@ -1,0 +1,24 @@
+{
+  "workflow_id": "_legacy_V7WF_02_锁脸_Flux2_9B",
+  "version": "1.0.0",
+  "source_file": "_legacy_V7WF_02_锁脸_Flux2_9B.api.json",
+  "category": "image",
+  "gpu": "24GB+",
+  "timeout_seconds": 900,
+  "custom_nodes": [],
+  "class_types": [
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "EmptyFlux2LatentImage",
+    "FluxKontextImageScale",
+    "KSampler",
+    "LoadImage",
+    "ReferenceLatent",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+  ],
+  "notes": "Converted from WD261202; verify model sources/sha256 and runtime compatibility before production."
+}

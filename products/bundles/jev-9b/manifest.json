@@ -1,0 +1,10 @@
+{
+  "kind": "service",
+  "service_id": "jev-9b",
+  "version": "1.0.0",
+  "name": "JEV 9B",
+  "runtime": {"kind": "service", "engine": "vllm", "image": "ai-images/jev-9b:vllm-latest"},
+  "files": {"bundle": "bundle.json", "docker_compose": "docker-compose.yaml", "env": ".env.example", "models": "models.json", "params": "params.json", "schema": "schema.json", "readme": "README.md"},
+  "slug": "jev-9b",
+  "path": "products/bundles/jev-9b"
+}

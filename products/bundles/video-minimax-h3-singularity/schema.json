@@ -1,0 +1,12 @@
+{
+  "kind": "service-schema",
+  "inputs": {
+    "HF_TOKEN": {"type": "string", "default": "", "description": "Hugging Face token for gated downloads."},
+    "AUTO_DOWNLOAD_WEIGHTS": {"type": "boolean", "default": false, "description": "Download MiniMax H3 Singularity weights on startup."},
+    "COMFYUI_PORT": {"type": "integer", "default": 8188, "description": "Host port for ComfyUI Web UI and API."},
+    "MODELS_DIR": {"type": "string", "default": "./models", "description": "Host directory mounted at /models."},
+    "OUTPUT_DIR": {"type": "string", "default": "./output", "description": "Host directory mounted at /output."},
+    "INPUT_DIR": {"type": "string", "default": "./input", "description": "Host directory mounted at /input."}
+  },
+  "outputs": {"type": "files", "path": "./output"}
+}

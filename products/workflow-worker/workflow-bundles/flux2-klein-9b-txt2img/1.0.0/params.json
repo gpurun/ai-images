@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_01_出图_Flux2_9B",
+  "version": "1.0.0",
+  "bindings": {
+    "prompt": {
+      "node_id": "4",
+      "input": "text"
+    },
+    "guidance": {
+      "node_id": "5",
+      "input": "guidance"
+    },
+    "width": {
+      "targets": [
+        {
+          "node_id": "6",
+          "input": "width"
+        },
+        {
+          "node_id": "8",
+          "input": "width"
+        }
+      ]
+    },
+    "height": {
+      "targets": [
+        {
+          "node_id": "6",
+          "input": "height"
+        },
+        {
+          "node_id": "8",
+          "input": "height"
+        }
+      ]
+    },
+    "batch_size": {
+      "node_id": "6",
+      "input": "batch_size"
+    },
+    "seed": {
+      "node_id": "7",
+      "input": "noise_seed"
+    },
+    "steps": {
+      "node_id": "8",
+      "input": "steps"
+    },
+    "sampler": {
+      "node_id": "10",
+      "input": "sampler_name"
+    },
+    "filename_prefix": {
+      "node_id": "13",
+      "input": "filename_prefix"
+    }
+  }
+}

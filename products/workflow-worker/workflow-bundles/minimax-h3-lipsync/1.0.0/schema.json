@@ -1,0 +1,135 @@
+{
+  "workflow_id": "V7WF_04_对口型_H3",
+  "version": "1.0.0",
+  "title": "MiniMax H3 音频驱动对口型视频",
+  "description": "加载人脸图与音频，由 ComfyMathExpression 根据音频时长自动计算帧数，MiniMaxH3AddGuide 在第 0 帧注入音频引导，生成口型同步视频。",
+  "inputs": [
+    {
+      "name": "face_image",
+      "type": "string",
+      "default": "lip_face.png",
+      "description": "人脸/口型参考图文件名。",
+      "target": {
+        "node_id": "19",
+        "input": "image"
+      }
+    },
+    {
+      "name": "voice_audio",
+      "type": "string",
+      "default": "input/lip_voice.wav",
+      "description": "驱动口型的音频文件名。",
+      "target": {
+        "node_id": "25",
+        "input": "audio_file"
+      }
+    },
+    {
+      "name": "prompt",
+      "type": "string",
+      "default": "画面中的人物正面对镜头说话，嘴部动作与音频严格同步，口型清晰自然，表情生动，镜头稳定，半身近景。",
+      "description": "正向提示词/生成指令，替换工作流中的占位符或固定文本。",
+      "target": {
+        "node_id": "22",
+        "input": "prompt"
+      }
+    },
+    {
+      "name": "width",
+      "type": "integer",
+      "default": 608,
+      "description": "输出宽度（像素）。Flux2 新版会同步更新 latent 与 scheduler。",
+      "target": {
+        "node_id": "22",
+        "input": "width"
+      }
+    },
+    {
+      "name": "height",
+      "type": "integer",
+      "default": 1056,
+      "description": "输出高度（像素）。Flux2 新版会同步更新 latent 与 scheduler。",
+      "target": {
+        "node_id": "22",
+        "input": "height"
+      }
+    },
+    {
+      "name": "seed",
+      "type": "integer",
+      "default": 0,
+      "description": "随机种子，固定后可复现结果。Flux/H3 新版对应 noise_seed。",
+      "target": {
+        "node_id": "11",
+        "input": "noise_seed"
+      }
+    },
+    {
+      "name": "steps",
+      "type": "integer",
+      "default": 20,
+      "description": "采样步数，越大越精细但更慢。",
+      "target": {
+        "node_id": "14",
+        "input": "steps"
+      }
+    },
+    {
+      "name": "scheduler",
+      "type": "string",
+      "default": "simple",
+      "description": "调度器名称，如 simple。",
+      "target": {
+        "node_id": "14",
+        "input": "scheduler"
+      }
+    },
+    {
+      "name": "denoise",
+      "type": "integer",
+      "default": 1,
+      "description": "去噪强度，1.0 表示完全重生成。",
+      "target": {
+        "node_id": "14",
+        "input": "denoise"
+      }
+    },
+    {
+      "name": "sampler",
+      "type": "string",
+      "default": "euler",
+      "description": "采样器名称，如 euler。",
+      "target": {
+        "node_id": "13",
+        "input": "sampler_name"
+      }
+    },
+    {
+      "name": "fps",
+      "type": "integer",
+      "default": 24,
+      "description": "输出视频帧率。",
+      "target": {
+        "node_id": "9",
+        "input": "fps"
+      }
+    },
+    {
+      "name": "filename_prefix",
+      "type": "string",
+      "default": "v7wf/h3",
+      "description": "输出文件名前缀。",
+      "target": {
+        "node_id": "10",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "视频文件，默认前缀 `v7wf/h3`。"
+    }
+  ]
+}

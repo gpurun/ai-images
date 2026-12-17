@@ -1,0 +1,7 @@
+{
+  "kind": "service-params",
+  "runtime": "sglang",
+  "defaults": {"SGLANG_PORT": 30000, "TP_SIZE": 1, "CONTEXT_LENGTH": 131072},
+  "api": {"base_url": "http://localhost:30000", "models": "/v1/models", "chat": "/v1/chat/completions"},
+  "example_params": {"model": "Qwen3-8B", "messages": [{"role": "user", "content": "Explain the difference between SGLang and vLLM."}], "temperature": 0.6}
+}

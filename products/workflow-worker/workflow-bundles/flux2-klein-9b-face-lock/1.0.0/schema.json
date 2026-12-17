@@ -1,0 +1,135 @@
+{
+  "workflow_id": "V7WF_02_锁脸_Flux2_9B",
+  "version": "1.0.0",
+  "title": "Flux2 Klein 9B 参考图锁脸（新版采样）",
+  "description": "在新版 Flux2 采样链路上，用 3 张参考图经 ReferenceLatent 链式注入正向 conditioning，生成保持人物身份的图像。",
+  "inputs": [
+    {
+      "name": "prompt",
+      "type": "string",
+      "default": "%PROMPT%",
+      "description": "正向提示词/生成指令，替换工作流中的占位符或固定文本。",
+      "target": {
+        "node_id": "4",
+        "input": "text"
+      }
+    },
+    {
+      "name": "guidance",
+      "type": "number",
+      "default": 4.0,
+      "description": "Flux 引导强度，值越大越贴近提示词。",
+      "target": {
+        "node_id": "5",
+        "input": "guidance"
+      }
+    },
+    {
+      "name": "width",
+      "type": "integer",
+      "default": 832,
+      "description": "输出宽度（像素）。Flux2 新版会同步更新 latent 与 scheduler。",
+      "target": {
+        "node_id": "6",
+        "input": "width"
+      }
+    },
+    {
+      "name": "height",
+      "type": "integer",
+      "default": 1216,
+      "description": "输出高度（像素）。Flux2 新版会同步更新 latent 与 scheduler。",
+      "target": {
+        "node_id": "6",
+        "input": "height"
+      }
+    },
+    {
+      "name": "batch_size",
+      "type": "integer",
+      "default": 1,
+      "description": "一次生成的图片数量。",
+      "target": {
+        "node_id": "6",
+        "input": "batch_size"
+      }
+    },
+    {
+      "name": "seed",
+      "type": "integer",
+      "default": 0,
+      "description": "随机种子，固定后可复现结果。Flux/H3 新版对应 noise_seed。",
+      "target": {
+        "node_id": "7",
+        "input": "noise_seed"
+      }
+    },
+    {
+      "name": "steps",
+      "type": "integer",
+      "default": 12,
+      "description": "采样步数，越大越精细但更慢。",
+      "target": {
+        "node_id": "8",
+        "input": "steps"
+      }
+    },
+    {
+      "name": "sampler",
+      "type": "string",
+      "default": "euler",
+      "description": "采样器名称，如 euler。",
+      "target": {
+        "node_id": "10",
+        "input": "sampler_name"
+      }
+    },
+    {
+      "name": "ref_image_1",
+      "type": "string",
+      "default": "ref_1.png",
+      "description": "第 1 张参考图，需已放入 ComfyUI input 目录。",
+      "target": {
+        "node_id": "101",
+        "input": "image"
+      }
+    },
+    {
+      "name": "ref_image_2",
+      "type": "string",
+      "default": "ref_2.png",
+      "description": "第 2 张参考图，需已放入 ComfyUI input 目录。",
+      "target": {
+        "node_id": "102",
+        "input": "image"
+      }
+    },
+    {
+      "name": "ref_image_3",
+      "type": "string",
+      "default": "ref_3.png",
+      "description": "第 3 张参考图，需已放入 ComfyUI input 目录。",
+      "target": {
+        "node_id": "103",
+        "input": "image"
+      }
+    },
+    {
+      "name": "filename_prefix",
+      "type": "string",
+      "default": "v7wf/ref",
+      "description": "输出文件名前缀。",
+      "target": {
+        "node_id": "13",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "图片文件，默认前缀 `v7wf/ref`。"
+    }
+  ]
+}

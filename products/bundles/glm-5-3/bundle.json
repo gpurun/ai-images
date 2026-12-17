@@ -1,0 +1,8 @@
+{
+  "kind": "service",
+  "service_id": "glm-5-3",
+  "version": "1.0.0",
+  "runtime_image": "ai-images/glm-5.3:sglang-latest",
+  "source_product": "products/glm-5.3",
+  "files": {"docker_compose": "docker-compose.yaml", "env": ".env.example", "models": "models.json", "params": "params.json", "schema": "schema.json", "readme": "README.md"}
+}

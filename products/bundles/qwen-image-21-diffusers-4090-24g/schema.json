@@ -1,0 +1,12 @@
+{
+  "kind": "service-schema",
+  "inputs": {
+    "HF_TOKEN": {"type": "string", "default": "", "description": "Hugging Face token for gated downloads."},
+    "AUTO_DOWNLOAD_WEIGHTS": {"type": "boolean", "default": false, "description": "Download Qwen/Qwen-Image-2.1 on startup."},
+    "DIFFUSERS_PORT": {"type": "integer", "default": 8000, "description": "Host port for the HTTP API."},
+    "MODELS_DIR": {"type": "string", "default": "./models", "description": "Host directory mounted at /models."},
+    "OUTPUT_DIR": {"type": "string", "default": "./output", "description": "Host directory mounted at /output."},
+    "INPUT_DIR": {"type": "string", "default": "./input", "description": "Host directory mounted at /input."}
+  },
+  "outputs": {"type": "files", "path": "./output"}
+}

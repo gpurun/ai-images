@@ -1,0 +1,7 @@
+{
+  "kind": "service-params",
+  "runtime": "sglang",
+  "defaults": {"SGLANG_PORT": 30000, "TP_SIZE": 8, "EP_SIZE": 8, "CONTEXT_LENGTH": 1048576},
+  "api": {"base_url": "http://localhost:30000", "models": "/v1/models", "chat": "/v1/chat/completions"},
+  "example_params": {"model": "DeepSeek-V4.1-Flash", "messages": [{"role": "user", "content": "Explain MLA in one sentence."}], "temperature": 0.6}
+}

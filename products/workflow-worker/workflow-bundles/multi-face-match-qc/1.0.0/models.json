@@ -1,0 +1,49 @@
+{
+  "models": [
+    {
+      "name": "yunet.onnx",
+      "target": "yunet.onnx",
+      "sha256": null,
+      "sources": {
+        "hf": {
+          "repo_id": "opencv/opencv_zoo",
+          "path": "models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+          "revision": "main"
+        },
+        "oss": {
+          "url": "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"
+        }
+      },
+      "notes": "OpenCV YuNet face detector. Source is public opencv_zoo; sha256 not pinned."
+    },
+    {
+      "name": "face_recognition_sface_2021dec.onnx",
+      "target": "face_recognition_sface_2021dec.onnx",
+      "sha256": null,
+      "sources": {
+        "hf": {
+          "repo_id": "opencv/opencv_zoo",
+          "path": "models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
+          "revision": "main"
+        },
+        "oss": {
+          "url": "https://github.com/opencv/opencv_zoo/raw/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx"
+        }
+      },
+      "notes": "OpenCV SFace recognition model. Public opencv_zoo; sha256 not pinned."
+    },
+    {
+      "name": "w600k_r50.onnx",
+      "target": "insightface/models/buffalo_l/w600k_r50.onnx",
+      "sha256": null,
+      "sources": {
+        "hf": {
+          "repo_id": "public-data/insightface",
+          "path": "models/buffalo_l/w600k_r50.onnx",
+          "revision": "main"
+        }
+      },
+      "notes": "InsightFace buffalo_l recognition model file. Verify exact public file path/sha256 before production; alternative: download buffalo_l pack."
+    }
+  ]
+}

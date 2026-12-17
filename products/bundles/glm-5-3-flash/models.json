@@ -1,0 +1,23 @@
+{
+  "kind": "service-model-list",
+  "models": [
+    {
+      "name": "glm-5-3-flash",
+      "repo": "zai-org/GLM-5.3-Flash",
+      "revision": "main",
+      "files": ["**/*"],
+      "target": "/root/.cache/huggingface",
+      "sha256": null,
+      "required": true
+    },
+    {
+      "name": "glm-5-3-flash-gguf",
+      "repo": "unsloth/GLM-5.3-Flash-GGUF",
+      "revision": "main",
+      "files": ["*.gguf"],
+      "target": "/models/ollama",
+      "sha256": null,
+      "required": false
+    }
+  ]
+}

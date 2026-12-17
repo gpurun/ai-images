@@ -1,0 +1,20 @@
+{
+  "workflow_id": "_legacy_V7WF_01_出图_Flux2_9B",
+  "version": "1.0.0",
+  "classification": "B",
+  "name": "_legacy_V7WF_01_出图_Flux2_9B",
+  "runtime": {
+    "image": "product/workflow-worker-wd261202:v0.1-wd261202",
+    "engine": "comfyui"
+  },
+  "files": {
+    "workflow": "workflow.json",
+    "models": "models.json",
+    "resources": "resources.json",
+    "schema": "schema.json",
+    "custom_nodes": "custom_nodes.txt",
+    "params": "params.json"
+  },
+  "slug": "flux2-klein-9b-txt2img-legacy",
+  "path": "products/bundles/flux2-klein-9b-txt2img-legacy"
+}

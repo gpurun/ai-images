@@ -1,0 +1,17 @@
+{
+  "workflow_id": "V7WF_09_台词配音_Qwen3TTS",
+  "version": "1.0.0",
+  "source_file": "V7WF_09_台词配音_Qwen3TTS.api.json",
+  "category": "audio-tts",
+  "gpu": "16GB+",
+  "timeout_seconds": 600,
+  "custom_nodes": [
+    "ComfyUI built-in/audio nodes (verify)",
+    "ComfyUI-Qwen3-TTS"
+  ],
+  "class_types": [
+    "FB_Qwen3TTSCustomVoice",
+    "SaveAudio"
+  ],
+  "notes": "Converted from WD261202; verify model sources/sha256 and runtime compatibility before production."
+}

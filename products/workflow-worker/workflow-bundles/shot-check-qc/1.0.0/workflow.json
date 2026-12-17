@@ -1,0 +1,51 @@
+{
+  "1": {
+    "class_type": "VHS_LoadVideoPath",
+    "inputs": {
+      "video": "mr_lip_male_00001_.mp4",
+      "force_rate": 0,
+      "custom_width": 0,
+      "custom_height": 0,
+      "frame_load_cap": 0,
+      "skip_first_frames": 0,
+      "select_every_nth": 1
+    }
+  },
+  "2": {
+    "class_type": "MRShotCheck",
+    "inputs": {
+      "images": [
+        "1",
+        0
+      ],
+      "blur_thresh": 0.0,
+      "dark_thresh": 22,
+      "bright_thresh": 236,
+      "flash_thresh": 45.0,
+      "max_faces": 3,
+      "expect_face": true,
+      "max_frames": 0,
+      "draw_preview": true,
+      "report_prefix": "mr_qa/shot_report"
+    }
+  },
+  "3": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "2",
+        0
+      ],
+      "filename_prefix": "mr_qa/shot_preview"
+    }
+  },
+  "4": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "2",
+        1
+      ]
+    }
+  }
+}

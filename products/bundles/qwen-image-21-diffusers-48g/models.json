@@ -1,0 +1,14 @@
+{
+  "kind": "service-model-list",
+  "models": [
+    {
+      "name": "qwen-image-2-1",
+      "repo": "Qwen/Qwen-Image-2.1",
+      "revision": "main",
+      "files": ["**/*"],
+      "target": "/models",
+      "sha256": null,
+      "required": true
+    }
+  ]
+}

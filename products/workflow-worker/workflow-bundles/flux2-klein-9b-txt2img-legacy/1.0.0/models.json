@@ -1,0 +1,58 @@
+{
+  "models": [
+    {
+      "name": "flux-2-klein-9b-fp8.safetensors",
+      "sha256": null,
+      "target": "diffusion_models/flux-2-klein-9b-fp8.safetensors",
+      "sources": {
+        "hf": {
+          "repo_id": "black-forest-labs/FLUX.2-klein-9b-fp8",
+          "path": "flux-2-klein-9b-fp8.safetensors",
+          "revision": "main"
+        },
+        "modelscope": {
+          "repo_id": "black-forest-labs/FLUX.2-klein-9b-fp8",
+          "path": "flux-2-klein-9b-fp8.safetensors",
+          "revision": "master"
+        }
+      },
+      "notes": "Public HF source (official BFL/Comfy-Org equivalent); sha256 not pinned in manifest."
+    },
+    {
+      "name": "qwen_3_8b_fp8mixed.safetensors",
+      "sha256": null,
+      "target": "text_encoders/qwen_3_8b_fp8mixed.safetensors",
+      "sources": {
+        "hf": {
+          "repo_id": "Comfy-Org/flux2-klein-9B-ComfyUI",
+          "path": "split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors",
+          "revision": "main"
+        },
+        "modelscope": {
+          "repo_id": "Comfy-Org/flux2-klein-9B-ComfyUI",
+          "path": "split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors",
+          "revision": "master"
+        }
+      },
+      "notes": "Public Comfy-Org/HF equivalent source; sha256 not pinned in manifest."
+    },
+    {
+      "name": "flux2-vae.safetensors",
+      "sha256": null,
+      "target": "vae/flux2-vae.safetensors",
+      "sources": {
+        "hf": {
+          "repo_id": "Comfy-Org/flux2-dev",
+          "path": "split_files/vae/flux2-vae.safetensors",
+          "revision": "main"
+        },
+        "modelscope": {
+          "repo_id": "Comfy-Org/flux2-dev",
+          "path": "split_files/vae/flux2-vae.safetensors",
+          "revision": "master"
+        }
+      },
+      "notes": "Public Comfy-Org/HF equivalent source; sha256 not pinned in manifest."
+    }
+  ]
+}
