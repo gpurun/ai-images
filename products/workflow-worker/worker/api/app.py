@@ -196,7 +196,8 @@ def create_app(
         raise HTTPException(status_code=404, detail="job not found")
 
     @app.post("/internal/jobs/{job_id}/cancel", response_model=JobRecord)
-    async def cancel_job(job_id: str) -> JobRecord:
+    async def cancel_job(job_id: str, request: Request) -> JobRecord:
+        _require_worker_auth(request)
         record = jobs.get(job_id)
         if record is None:
             repo = repo_ref["repo"]

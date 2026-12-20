@@ -83,67 +83,35 @@ class JobRunner:
         record.started_at = _utcnow()
         stages_done: list[str] = []
         try:
-            # 1) Download workflow via external API
             record.status = JobStatus.downloading_workflow
             record.stage = STAGE_WORKFLOW
             await self._emit(record)
-            loaded, _cached = await self.workflow_fetcher.ensure_bundle(
-                job.workflow_id, job.workflow_version
-            )
+            loaded, _cached = await self.workflow_fetcher.ensure_bundle(job.workflow_id, job.workflow_version)
             stages_done.append(STAGE_WORKFLOW)
-            logger.info(
-                "stage_ok run_id=%s stage=%s workflow=%s@%s",
-                job.run_id,
-                STAGE_WORKFLOW,
-                job.workflow_id,
-                job.workflow_version,
-            )
 
-            # 2) Download models via external API (prefer API manifest over bundle)
             record.status = JobStatus.downloading_models
             record.stage = STAGE_MODEL
             await self._emit(record)
-            manifest = await self.workflow_fetcher.fetch_models_manifest(
-                job.workflow_id, job.workflow_version
-            )
+            manifest = await self.workflow_fetcher.fetch_models_manifest(job.workflow_id, job.workflow_version)
             if not manifest and loaded.models:
                 manifest = loaded.models
             specs = [parse_model_file_spec(m) for m in manifest]
             if specs:
                 await self.model_fetcher.fetch_all(specs)
             stages_done.append(STAGE_MODEL)
-            logger.info(
-                "stage_ok run_id=%s stage=%s count=%s",
-                job.run_id,
-                STAGE_MODEL,
-                len(specs),
-            )
 
-            # 3) Execute on ComfyUI
             record.status = JobStatus.running
             record.stage = STAGE_EXECUTE
             await self._emit(record)
             if not await self.comfy_process.is_ready():
                 raise StageError(STAGE_EXECUTE, "ComfyUI is not ready")
-            workflow = self._apply_params(
-                loaded.workflow, job.params, getattr(loaded, "param_bindings", {})
-            )
+            workflow = self._apply_params(loaded.workflow, job.params, getattr(loaded, "param_bindings", {}))
             prompt_id = await self.comfy_client.queue_prompt(workflow)
             record.comfy_prompt_id = prompt_id
-            history = await self.comfy_client.wait_history(
-                prompt_id, timeout_seconds=float(job.timeout_seconds)
-            )
+            history = await self.comfy_client.wait_history(prompt_id, timeout_seconds=float(job.timeout_seconds))
             output_files = await self.comfy_client.collect_output_files(history)
             stages_done.append(STAGE_EXECUTE)
-            logger.info(
-                "stage_ok run_id=%s stage=%s prompt_id=%s files=%s",
-                job.run_id,
-                STAGE_EXECUTE,
-                prompt_id,
-                len(output_files),
-            )
 
-            # 4) Upload
             record.status = JobStatus.uploading
             record.stage = STAGE_UPLOAD
             await self._emit(record)
@@ -158,25 +126,26 @@ class JobRunner:
             await self._emit(record)
             await self._callback(job, record)
             return record
-        except Exception as exc:  # noqa: BLE001 — convert to failed record
+        except asyncio.CancelledError:
+            await self.comfy_client.interrupt(record.comfy_prompt_id)
+            record.status = JobStatus.cancelled
+            record.stage = "cancelled"
+            record.error = JobError(code="CANCELLED", message="job cancelled", stage=record.stage)
+            record.finished_at = _utcnow()
+            await self._emit(record)
+            await self._callback(job, record)
+            raise
+        except Exception as exc:  # noqa: BLE001
             stage = getattr(exc, "stage", None) or record.stage or "unknown"
             code = getattr(exc, "code", None) or "JOB_FAILED"
             message = getattr(exc, "message", None) or str(exc)
             details = getattr(exc, "details", None)
             record.status = JobStatus.failed
             record.stage = stage
-            record.error = JobError(
-                code=str(code), message=str(message), stage=stage, details=details
-            )
+            record.error = JobError(code=str(code), message=str(message), stage=stage, details=details)
             record.finished_at = _utcnow()
             await self._emit(record)
-            logger.exception(
-                "job_failed run_id=%s stage=%s err=%s stages_done=%s",
-                job.run_id,
-                stage,
-                message,
-                stages_done,
-            )
+            logger.exception("job_failed run_id=%s stage=%s err=%s stages_done=%s", job.run_id, stage, message, stages_done)
             await self._callback(job, record)
             return record
 

@@ -116,3 +116,19 @@ class ComfyClient:
                     path = output_root / subfolder / filename
                     files.append(path)
         return files
+
+    async def interrupt(self, prompt_id: str | None = None) -> None:
+        """Best-effort interrupt of running prompt."""
+        client = await self._client_get()
+        payload = {"prompt_id": prompt_id} if prompt_id else None
+        try:
+            resp = await client.post(f"{self.base_url}/interrupt", json=payload)
+            if resp.status_code < 400:
+                return
+        except Exception:  # noqa: BLE001
+            pass
+        if prompt_id:
+            try:
+                await client.post(f"{self.base_url}/queue", json={"delete": [prompt_id]})
+            except Exception:  # noqa: BLE001
+                return
