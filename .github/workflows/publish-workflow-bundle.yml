@@ -1,0 +1,89 @@
+name: Publish Workflow Bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      workflow_json:
+        description: 'Path to ComfyUI API workflow JSON in repo'
+        required: true
+      workflow_id:
+        description: 'Workflow ID'
+        required: true
+      version:
+        description: 'Version'
+        required: true
+      output_root:
+        description: 'Local output root'
+        required: false
+        default: './products/workflow-worker/workflow-bundles'
+      slug:
+        description: 'Slug (optional)'
+        required: false
+      category:
+        description: 'Category'
+        required: false
+        default: 'image'
+      gpu:
+        description: 'GPU spec'
+        required: false
+        default: '24GB+'
+      timeout_seconds:
+        description: 'Timeout seconds'
+        required: false
+        default: '900'
+      upload:
+        description: 'Upload to gpurun (true/false)'
+        required: false
+        default: 'true'
+      publish:
+        description: 'Publish after register (true/false)'
+        required: false
+        default: 'true'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Plan bundle
+        run: |
+          python3 products/workflow-worker/tools/release_workflow.py \
+            --workflow-json "${{ inputs.workflow_json }}" \
+            --workflow-id "${{ inputs.workflow_id }}" \
+            --version "${{ inputs.version }}" \
+            --output-root "${{ inputs.output_root }}" \
+            ${SLUG:+--slug "$SLUG"} \
+            --category "${{ inputs.category }}" \
+            --gpu "${{ inputs.gpu }}" \
+            --timeout-seconds "${{ inputs.timeout_seconds }}" \
+            --json
+        env:
+          SLUG: ${{ inputs.slug }}
+      - name: Build + upload + register + publish
+        env:
+          GPURUN_BASE_URL: ${{ secrets.GPURUN_BASE_URL }}
+          WORKFLOW_WORKER_CREDENTIAL: ${{ secrets.WORKFLOW_WORKER_CREDENTIAL }}
+          SLUG: ${{ inputs.slug }}
+        run: |
+          set -euo pipefail
+          EXTRA=""
+          if [ "${{ inputs.upload }}" = "true" ]; then EXTRA="$EXTRA --upload --register"; fi
+          if [ "${{ inputs.publish }}" = "true" ]; then EXTRA="$EXTRA --publish"; fi
+          python3 products/workflow-worker/tools/release_workflow.py \
+            --workflow-json "${{ inputs.workflow_json }}" \
+            --workflow-id "${{ inputs.workflow_id }}" \
+            --version "${{ inputs.version }}" \
+            --output-root "${{ inputs.output_root }}" \
+            ${SLUG:+--slug "$SLUG"} \
+            --category "${{ inputs.category }}" \
+            --gpu "${{ inputs.gpu }}" \
+            --timeout-seconds "${{ inputs.timeout_seconds }}" \
+            --gpurun-base-url "$GPURUN_BASE_URL" \
+            --token "$WORKFLOW_WORKER_CREDENTIAL" \
+            $EXTRA \
+            --yes --json
