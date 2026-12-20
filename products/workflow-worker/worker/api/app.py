@@ -304,6 +304,8 @@ def create_app(
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(status_code=500, detail=str(exc)) from exc
         files = sorted([p.name for p in result.bundle_dir.iterdir() if p.is_file()])
+        if result.archive_path and result.archive_path.exists():
+            files = sorted(set(files + [result.archive_path.name]))
         return WorkflowPackageResponse(
             workflow_id=result.workflow_id,
             version=result.version,
@@ -311,6 +313,9 @@ def create_app(
             bundle_dir=str(result.bundle_dir),
             index_path=str(result.index_path),
             files=files,
+            archive_path=str(result.archive_path) if result.archive_path else None,
+            archive_sha256=result.archive_sha256,
+            archive_size_bytes=result.archive_size_bytes,
         )
 
     @app.exception_handler(AuthError)

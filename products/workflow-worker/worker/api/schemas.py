@@ -177,6 +177,9 @@ class WorkflowPackageResponse(BaseModel):
     bundle_dir: str
     index_path: str
     files: list[str]
+    archive_path: str | None = None
+    archive_sha256: str | None = None
+    archive_size_bytes: int | None = None
 
 
 class HealthResponse(BaseModel):
