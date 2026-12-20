@@ -63,6 +63,7 @@ def main() -> None:
         custom_nodes=args.custom_node,
         model_overrides=model_overrides,
         update_index=not args.no_update_index,
+        build_archive=True,
     )
     print(json.dumps({
         "ok": True,
@@ -71,6 +72,9 @@ def main() -> None:
         "slug": result.slug,
         "bundle_dir": str(result.bundle_dir),
         "index_path": str(result.index_path),
+        "archive_path": str(result.archive_path) if result.archive_path else None,
+        "archive_sha256": result.archive_sha256,
+        "archive_size_bytes": result.archive_size_bytes,
     }, ensure_ascii=False))
 
 

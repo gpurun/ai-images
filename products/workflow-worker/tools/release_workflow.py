@@ -159,6 +159,25 @@ def analyze(workflow: dict[str, Any], *, workflow_id: str, version: str, output_
     }
 
 
+def _http_json(method: str, url: str, token: str, payload: dict[str, Any] | None = None, timeout: int = 60) -> dict[str, Any]:
+    import urllib.request
+    data = None if payload is None else json.dumps(payload).encode("utf-8")
+    headers = {"authorization": f"Bearer {token}"}
+    if data is not None:
+        headers["content-type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+        body = resp.read().decode("utf-8", errors="replace")
+    return json.loads(body) if body else {}
+
+
+def _http_put_bytes(url: str, data: bytes, content_type: str = "application/octet-stream", timeout: int = 300) -> dict[str, Any]:
+    import urllib.request
+    req = urllib.request.Request(url, data=data, headers={"content-type": content_type}, method="PUT")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+        return {"status": getattr(resp, "status", 200), "size": len(data)}
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="One-command workflow bundle release (plan then --yes apply)")
     p.add_argument("--workflow-json", required=True, help="ComfyUI API workflow JSON")
@@ -174,6 +193,11 @@ def main() -> None:
     p.add_argument("--expose-param", action="append", default=None)
     p.add_argument("--custom-node", action="append", default=None)
     p.add_argument("--model-overrides", default=None, help="JSON list or {models:[...]} with target/sources/sha256")
+    p.add_argument("--gpurun-base-url", default=None, help="gpurun base URL for upload/register/publish")
+    p.add_argument("--token", default=None, help="WORKFLOW_WORKER_CREDENTIAL for gpurun internal APIs")
+    p.add_argument("--upload", action="store_true", help="Upload bundle archive via gpurun upload-url")
+    p.add_argument("--register", action="store_true", help="Register workflow version metadata in gpurun")
+    p.add_argument("--publish", action="store_true", help="Publish workflow version in gpurun")
     p.add_argument("--yes", action="store_true", help="confirm and perform build+publish (local index update)")
     p.add_argument("--apply-if-clear", action="store_true", help="auto-apply only when there are no confirmation items")
     p.add_argument("--json", action="store_true", help="print JSON report")
@@ -229,6 +253,7 @@ def main() -> None:
         custom_nodes=args.custom_node,
         model_overrides=overrides,
         update_index=True,
+        build_archive=True,
     )
     out = {
         "ok": True,
@@ -238,14 +263,75 @@ def main() -> None:
         "slug": result.slug,
         "bundle_dir": str(result.bundle_dir),
         "index_path": str(result.index_path),
+        "archive_path": str(result.archive_path) if result.archive_path else None,
+        "archive_sha256": result.archive_sha256,
+        "archive_size_bytes": result.archive_size_bytes,
         "confirmations_acknowledged": len(report["confirmations"]),
     }
+
+    base = (args.gpurun_base_url or "").rstrip("/")
+    token = args.token
+    if (args.upload or args.register or args.publish) and not (base and token):
+        raise SystemExit("--gpurun-base-url and --token are required for --upload/--register/--publish")
+
+    if args.upload:
+        if not result.archive_path:
+            raise SystemExit("archive was not built")
+        signed = _http_json("POST", f"{base}/api/internal/workflow-bundles/upload-url", token, {
+            "workflow_id": result.workflow_id,
+            "version": result.version,
+            "filename": result.archive_path.name,
+            "content_type": "application/octet-stream",
+        })
+        upload_url = str(signed.get("url") or "")
+        object_key = str(signed.get("object_key") or "")
+        if not upload_url or not object_key:
+            raise SystemExit(f"upload-url response missing url/object_key: {signed}")
+        put = _http_put_bytes(upload_url, result.archive_path.read_bytes())
+        out["upload"] = {"object_key": object_key, "put": put, "url_expires_at": signed.get("expiresAt")}
+        out["bundle_uri"] = object_key
+
+    if args.register:
+        bundle_meta = json.loads((result.bundle_dir / "bundle.json").read_text(encoding="utf-8"))
+        resources = json.loads((result.bundle_dir / "resources.json").read_text(encoding="utf-8")) if (result.bundle_dir / "resources.json").is_file() else {}
+        models = json.loads((result.bundle_dir / "models.json").read_text(encoding="utf-8")) if (result.bundle_dir / "models.json").is_file() else []
+        if isinstance(models, dict) and isinstance(models.get("models"), list):
+            models = models["models"]
+        payload = {
+            "workflow_id": result.workflow_id,
+            "slug": result.slug,
+            "version": result.version,
+            "name": args.title or result.slug,
+            "description": args.description or None,
+            "comfy_line": "0.49",
+            "status": "active",
+            "bundle_uri": out.get("bundle_uri") or str(result.bundle_dir),
+            "bundle_sha256": result.archive_sha256 or bundle_meta.get("archive_sha256") or "",
+            "bundle_size_bytes": result.archive_size_bytes,
+            "resources": resources,
+            "models": models,
+            "is_latest": True,
+        }
+        out["register"] = _http_json("POST", f"{base}/api/internal/workflow-bundles/register", token, payload)
+
+    if args.publish:
+        out["publish"] = _http_json("POST", f"{base}/api/internal/workflow-bundles/{result.workflow_id}/{result.version}/publish", token, {})
+
     if args.json:
         print(json.dumps(out, ensure_ascii=False, indent=2))
     else:
         print(f"[APPLIED] bundle={out['bundle_dir']}")
         print(f"index={out['index_path']}")
-        print("published: local bundle index updated (worker can reuse via WORKFLOW_BUNDLE_LOCAL_DIR)")
+        if out.get("archive_path"):
+            print(f"archive={out['archive_path']} sha256={out.get('archive_sha256')}")
+        if out.get("bundle_uri"):
+            print(f"uploaded bundle_uri={out['bundle_uri']}")
+        if out.get("register"):
+            print("registered: ok")
+        if out.get("publish"):
+            print("published: ok")
+        if not (args.upload or args.register or args.publish):
+            print("published: local bundle index updated (worker can reuse via WORKFLOW_BUNDLE_LOCAL_DIR)")
 
 
 if __name__ == "__main__":

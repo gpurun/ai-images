@@ -81,6 +81,35 @@ def create_app(
 
     job_runner = runner or JobRunner(settings, on_update=_store_update)
 
+    async def _recover_inflight(repo: JobRepository) -> None:
+        rows = await repo.list_inflight()
+        if not rows:
+            return
+        logger.warning("recovering inflight jobs after restart count=%s", len(rows))
+        for row in rows:
+            await repo.mark_failed(row.job_id, code="WORKER_RESTARTED", message="worker restarted before completion", stage=row.stage or "startup_recovery")
+            payload = row.payload_json or {}
+            callback_url = payload.get("callback_url") if isinstance(payload, dict) else None
+            if callback_url:
+                try:
+                    await job_runner.callback_client.send(
+                        CallbackPayload(
+                            job_id=row.job_id,
+                            run_id=row.run_id,
+                            worker_job_id=row.job_id,
+                            status="failed",
+                            stage=row.stage or "startup_recovery",
+                            error=JobError(code="WORKER_RESTARTED", message="worker restarted before completion", stage=row.stage or "startup_recovery"),
+                            output=row.output,
+                            started_at=row.started_at,
+                            finished_at=_utcnow(),
+                            metrics={"recovered": True},
+                        ),
+                        callback_url=str(callback_url),
+                    )
+                except Exception:  # noqa: BLE001
+                    logger.exception("failed to send recovery callback job_id=%s", row.job_id)
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         settings.ensure_local_dirs()
@@ -89,6 +118,7 @@ def create_app(
         repo_ref["repo"] = repo
         app.state.repo = repo
         app.state.runner._repo = repo  # type: ignore[attr-defined]
+        await _recover_inflight(repo)
         yield
 
     app = FastAPI(title="workflow-worker", version=__version__, docs_url=None, redoc_url=None, lifespan=lifespan)
@@ -267,6 +297,7 @@ def create_app(
                 custom_nodes=body.custom_nodes,
                 model_overrides=body.model_overrides,
                 update_index=body.update_index,
+                build_archive=True,
             )
         except BundleBuildError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc

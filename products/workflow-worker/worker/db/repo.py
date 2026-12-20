@@ -52,3 +52,25 @@ class JobRepository:
                 select(JobRow).order_by(JobRow.created_at.desc()).limit(limit)
             )
             return list(result.scalars().all())
+
+    async def list_inflight(self) -> list[JobRow]:
+        terminal = {"succeeded", "failed", "cancelled"}
+        async with self._session_factory() as session:
+            result = await session.execute(select(JobRow).where(JobRow.status.not_in(terminal)))
+            return list(result.scalars().all())
+
+    async def mark_failed(self, job_id: str, *, code: str, message: str, stage: str | None = None) -> JobRow | None:
+        async with self._session_factory() as session:
+            row = await session.get(JobRow, job_id)
+            if row is None:
+                return None
+            if row.status in {"succeeded", "failed", "cancelled"}:
+                return row
+            prev = row.status
+            row.status = "failed"
+            row.stage = stage or row.stage or "startup_recovery"
+            row.error = {"code": code, "message": message, "stage": row.stage, "details": {"previous_status": prev}}
+            row.finished_at = utcnow()
+            row.updated_at = utcnow()
+            await session.commit()
+            return row

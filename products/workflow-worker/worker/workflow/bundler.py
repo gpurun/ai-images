@@ -6,8 +6,10 @@ It intentionally contains no pricing/payment logic.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+import tarfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -185,6 +187,41 @@ class BuildResult:
     workflow_id: str
     version: str
     slug: str
+    archive_path: Path | None = None
+    archive_sha256: str | None = None
+    archive_size_bytes: int | None = None
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _build_archive(bundle_dir: Path) -> tuple[Path, str, int]:
+    archive = bundle_dir.parent / f"{bundle_dir.name}.tar.zst"
+    # Prefer zstd tar; fallback to plain tar.gz if zstd unavailable.
+    try:
+        import zstandard  # type: ignore
+
+        tmp = archive.with_suffix(".tar")
+        with tarfile.open(tmp, "w") as tf:
+            for p in sorted(bundle_dir.rglob("*")):
+                if p.is_file():
+                    tf.add(p, arcname=str(p.relative_to(bundle_dir.parent)))
+        cctx = zstandard.ZstdCompressor(level=10)
+        with tmp.open("rb") as src, archive.open("wb") as dst:
+            cctx.copy_stream(src, dst)
+        tmp.unlink(missing_ok=True)
+    except Exception:
+        archive = bundle_dir.parent / f"{bundle_dir.name}.tar.gz"
+        with tarfile.open(archive, "w:gz") as tf:
+            for p in sorted(bundle_dir.rglob("*")):
+                if p.is_file():
+                    tf.add(p, arcname=str(p.relative_to(bundle_dir.parent)))
+    return archive, _sha256_file(archive), archive.stat().st_size
 
 
 def build_bundle(
@@ -202,7 +239,9 @@ def build_bundle(
     expose_params: list[str] | None = None,
     custom_nodes: list[str] | None = None,
     model_overrides: list[dict[str, Any]] | None = None,
+    extra_resources: dict[str, Any] | None = None,
     update_index: bool = True,
+    build_archive: bool = True,
 ) -> BuildResult:
     workflow = _ensure_api_workflow(workflow)
     slug = slug or _slugify(workflow_id)
@@ -225,10 +264,13 @@ def build_bundle(
         "custom_nodes": custom_nodes or [],
         "class_types": class_types,
         "notes": "Auto-packaged workflow bundle. Verify model sources/sha256 and node compatibility before production.",
+        **(extra_resources or {}),
     }
     bundle_meta = {
         "workflow_id": workflow_id,
         "version": version,
+        "slug": slug,
+        "title": title or workflow_id,
         "workflow_file": "workflow.json",
         "models_file": "models.json",
         "resources_file": "resources.json",
@@ -259,9 +301,17 @@ Check `params.json` bindings and `models.json` sources/sha256 before production 
     _write_json(bdir / "resources.json", resources)
     _write_json(bdir / "schema.json", schema)
     _write_json(bdir / "params.json", params)
-    _write_json(bdir / "bundle.json", bundle_meta)
     (bdir / "custom_nodes.txt").write_text("\n".join(custom_nodes or []) + ("\n" if custom_nodes else ""), encoding="utf-8")
     (bdir / "README.md").write_text(readme, encoding="utf-8")
+
+    archive_path = archive_sha256 = None
+    archive_size_bytes = None
+    if build_archive:
+        archive_path, archive_sha256, archive_size_bytes = _build_archive(bdir)
+        bundle_meta["archive_file"] = archive_path.name
+        bundle_meta["archive_sha256"] = archive_sha256
+        bundle_meta["archive_size_bytes"] = archive_size_bytes
+    _write_json(bdir / "bundle.json", bundle_meta)
 
     index_path = out / "index.json"
     index: dict[str, Any] = {"bundles": []}
@@ -273,7 +323,7 @@ Check `params.json` bindings and `models.json` sources/sha256 before production 
         except (OSError, ValueError, json.JSONDecodeError):
             index = {"bundles": []}
     bundles = [b for b in index.get("bundles", []) if not (b.get("workflow_id") == workflow_id and str(b.get("version")) == version)]
-    bundles.append({
+    entry: dict[str, Any] = {
         "workflow_id": workflow_id,
         "version": version,
         "category": category,
@@ -282,9 +332,14 @@ Check `params.json` bindings and `models.json` sources/sha256 before production 
         "custom_nodes": custom_nodes or [],
         "slug": slug,
         "path": f"{slug}/{version}",
-    })
+    }
+    if archive_path:
+        entry["archive_file"] = archive_path.name
+        entry["archive_sha256"] = archive_sha256
+        entry["archive_size_bytes"] = archive_size_bytes
+    bundles.append(entry)
     index["bundles"] = sorted(bundles, key=lambda x: (str(x.get("slug")), str(x.get("version"))))
     if update_index:
         _write_json(index_path, index)
 
-    return BuildResult(bundle_dir=bdir, index_path=index_path, workflow_id=workflow_id, version=version, slug=slug)
+    return BuildResult(bundle_dir=bdir, index_path=index_path, workflow_id=workflow_id, version=version, slug=slug, archive_path=archive_path, archive_sha256=archive_sha256, archive_size_bytes=archive_size_bytes)

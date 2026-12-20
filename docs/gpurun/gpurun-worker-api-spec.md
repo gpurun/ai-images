@@ -154,35 +154,51 @@ worker 可接受的响应字段（任一形式）：
 
 请求见 3.4（canonical envelope）。gpurun 必须幂等处理终态回调。
 - worker 指数退避重试（默认最多 5 次）。
-- gpurun 应幂等（按 run_id/job_id + status）。
+- gpurun 按 `run_id + terminal status` 幂等；running 回调可重复。
 
-## 5. gpurun 需提供的发布/登记 API（供平台/CI 调用，建议）
+### 4.4 结果下载地址（内部，可选）
+`GET {GPUS_EXTERNAL_API_BASE}/api/internal/workflow-runs/{run_id}/result-url`
+- 用于 worker/控制面取结果 zip 的短时效签名 GET（不暴露价格/支付）。
 
-用于“打包后发布到可复用目录”。（命名可按 gpurun 规范调整，但字段建议保持一致。）
+## 5. gpurun 需提供的发布/登记 API（供平台/CI 调用）
 
-### 5.1 登记 workflow 版本（元数据）
-`POST /api/internal/workflow-bundles`
+用于“打包后发布到可复用目录”。（v1 已落地 internal API，命名/字段保持 canonical。）
+
+### 5.1 上传 bundle（推荐：对象存储）
+`POST /api/internal/workflow-bundles/upload-url`
+```json
+{"workflow_id":"my-flow","version":"1.0.0","filename":"1.0.0.tar.zst","content_type":"application/octet-stream"}
+```
+响应：`{url, expiresAt, object_key, driver, method:"PUT"}`。CI/工具将 `tar.zst` PUT 到 `url`，然后用 `object_key` 作为 `bundle_uri` 登记。
+
+### 5.2 登记 workflow 版本（元数据）
+`POST /api/internal/workflow-bundles/register`
 ```json
 {
-  "workflow_id":"my-flow","version":"1.0.0","slug":"my-flow",
-  "category":"image","gpu":"24GB+","timeout_seconds":900,
-  "schema": { "...schema.json..." },
-  "params_schema_version": 1,
-  "custom_nodes":[],
-  "bundle_object_key":"bundles/my-flow/1.0.0/bundle.tar.zst",
-  "sha256":"...",
-  "models":[{"name":"...","target":"...","sha256":"...","sources":{}}]
+  "workflow_id":"my-flow","slug":"my-flow","version":"1.0.0",
+  "name":"My Flow","comfy_line":"0.49","status":"active",
+  "bundle_uri":"workflow-bundles/my-flow/1.0.0/1.0.0.tar.zst",
+  "bundle_sha256":"<sha256>","bundle_size_bytes":12345,
+  "resources":{"category":"image","gpu":"24GB+","timeout_seconds":900},
+  "models":[{"name":"model.safetensors","target":"diffusion_models/model.safetensors"}],
+  "is_latest":true
 }
 ```
+行为：upsert workflow definition + version；`is_latest=true` 时将同 workflow 其它版本标记为非 latest。
 
-### 5.2 获取上传地址/直接上传 bundle 包
-`POST /api/internal/workflow-bundles/{workflow_id}/{version}/upload-url` -> 预签名 PUT URL  
-或由 CI 直接写对象存储后回传 `bundle_object_key + sha256`。
+### 5.3 发布版本
+`POST /api/internal/workflow-bundles/{workflow_id}/{version}/publish`
+- 将版本置为 `active/is_latest`，并将 definition 置为 `active`。
 
-### 5.3 发布状态
-`POST /api/internal/workflow-bundles/{workflow_id}/{version}/publish`（校验 sha256/必需文件/模型清单后置为可调度）
+### 5.4 发布包内容（最小）
+- `workflow.json`（ComfyUI API prompt graph）
+- `schema.json` / `params.json`（参数 schema + node bindings，供 worker 注入）
+- `models.json`（模型名/target/sha256/sources）
+- `resources.json` / `bundle.json`（元信息，含 archive sha256/size）
+- `custom_nodes.txt`（可选）
+- `README.md`（可选）
 
-> 本仓库已提供 bundle 生成器（`tools/release_workflow.py` / `tools/package_bundle.py` / `POST /internal/workflows/package`）；gpurun 侧负责存储与版本登记。
+说明：tar.zst/tar.gz/zip 均可；推荐 `tar.zst`。sha256 以 DB 登记值为准，同时写入 `bundle.json.archive_sha256`。
 
 ## 6. 一句话发布流程（推荐）
 
