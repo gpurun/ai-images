@@ -268,16 +268,38 @@ class WorkflowFetcher:
         try:
             if magic[:2] == b"PK" or name.endswith(".zip"):
                 with zipfile.ZipFile(archive) as zf:
-                    zf.extractall(dest)
+                    self._safe_zip_extract(zf, dest)
                 return
             if tarfile.is_tarfile(archive):
                 with tarfile.open(archive) as tf:
-                    tf.extractall(dest)
+                    self._safe_tar_extract(tf, dest)
                 return
             # Plain workflow.json payload
             if magic[:1] == b"{" or magic[:1] == b"[":
                 (dest / "workflow.json").write_bytes(archive.read_bytes())
                 return
+        except WorkflowFetchError:
+            raise
         except Exception as exc:
             raise WorkflowFetchError(f"failed to extract bundle: {exc}") from exc
         raise WorkflowFetchError("unsupported bundle archive format")
+
+    def _safe_tar_extract(self, tf: tarfile.TarFile, dest: Path) -> None:
+        dest_resolved = dest.resolve()
+        for member in tf.getmembers():
+            member_path = (dest_resolved / member.name).resolve()
+            try:
+                member_path.relative_to(dest_resolved)
+            except ValueError as exc:
+                raise WorkflowFetchError(f"unsafe path in bundle archive: {member.name}") from exc
+        tf.extractall(dest)
+
+    def _safe_zip_extract(self, zf: zipfile.ZipFile, dest: Path) -> None:
+        dest_resolved = dest.resolve()
+        for name in zf.namelist():
+            member_path = (dest_resolved / name).resolve()
+            try:
+                member_path.relative_to(dest_resolved)
+            except ValueError as exc:
+                raise WorkflowFetchError(f"unsafe path in bundle archive: {name}") from exc
+        zf.extractall(dest)

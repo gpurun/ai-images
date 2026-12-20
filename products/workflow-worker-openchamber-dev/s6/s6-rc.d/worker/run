@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "${ENABLE_WORKER_API:-1}" != "1" ]; then
+  echo "[worker] disabled"
+  exec sleep infinity
+fi
+export PYTHONPATH="/opt/worker:${PYTHONPATH:-}"
+exec python -m worker.main

@@ -50,7 +50,7 @@ def verify_job_token(
     now: int | None = None,
 ) -> JobTokenClaims:
     if not secret:
-        raise AuthError("JOB_TOKEN_HMAC_SECRET is not configured")
+        raise AuthError("WORKFLOW_JOB_HMAC_SECRET is not configured")
     if not token or "." not in token:
         raise AuthError("malformed job token")
 

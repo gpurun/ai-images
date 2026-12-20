@@ -147,6 +147,38 @@ class WorkflowSyncResponse(BaseModel):
     sha256: str | None = None
 
 
+class WorkflowPackageRequest(BaseModel):
+    """Package a ComfyUI API workflow into a reusable local bundle.
+
+    Intended for internal/dev automation (OpenChamber/CI). No pricing fields.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    workflow_id: str
+    version: str = "1.0.0"
+    slug: str | None = None
+    title: str | None = None
+    description: str = ""
+    category: str = "image"
+    gpu: str = "24GB+"
+    timeout_seconds: int = Field(default=900, ge=1)
+    workflow: dict[str, Any]
+    expose_params: list[str] | None = None
+    custom_nodes: list[str] | None = None
+    model_overrides: list[dict[str, Any]] = None
+    update_index: bool = True
+
+
+class WorkflowPackageResponse(BaseModel):
+    workflow_id: str
+    version: str
+    slug: str
+    bundle_dir: str
+    index_path: str
+    files: list[str]
+
+
 class HealthResponse(BaseModel):
     status: str
     comfyui_ready: bool
@@ -155,7 +187,7 @@ class HealthResponse(BaseModel):
 
 
 class CallbackPayload(BaseModel):
-    """Payload posted to apps/gpus callback endpoint."""
+    """Payload posted to gpurun callback endpoint (canonical v1)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -168,11 +200,12 @@ class CallbackPayload(BaseModel):
     started_at: datetime | None = None
     finished_at: datetime | None = None
     metrics: dict[str, Any] | None = None
+    worker_job_id: str | None = None
 
     @field_validator("status")
     @classmethod
     def status_allowed(cls, value: str) -> str:
-        allowed = {"succeeded", "failed", "cancelled"}
+        allowed = {"running", "succeeded", "failed", "cancelled"}
         if value not in allowed:
             raise ValueError(f"callback status must be one of {sorted(allowed)}")
         return value

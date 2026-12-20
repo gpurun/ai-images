@@ -31,9 +31,9 @@ class Settings(BaseSettings):
     model_cache_dir: str = "/var/lib/worker/models"
     workflow_bundle_cache_dir: str = "/var/lib/worker/bundles"
     workflow_bundle_local_dir: str = ""
-    gpus_external_api_base: str = ""
-    worker_credential: str = ""
-    job_token_hmac_secret: str = ""
+    gpus_external_api_base: str = Field(default="", validation_alias=AliasChoices("GPUS_EXTERNAL_API_BASE", "gpus_external_api_base"))
+    worker_credential: str = Field(default="", validation_alias=AliasChoices("WORKFLOW_WORKER_CREDENTIAL", "worker_credential"))
+    job_token_hmac_secret: str = Field(default="", validation_alias=AliasChoices("WORKFLOW_JOB_HMAC_SECRET", "job_token_hmac_secret"))
     model_source_order_raw: str = Field(
         default="hf,modelscope,oss",
         validation_alias=AliasChoices("MODEL_SOURCE_ORDER", "model_source_order_raw", "model_source_order"),

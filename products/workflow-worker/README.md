@@ -46,14 +46,14 @@ UV_CACHE_DIR=/tmp/uv-cache uv run pytest -q
 # local bundle smoke (no external API)
 WORKFLOW_BUNDLE_LOCAL_DIR=./workflow-bundles \
 DATABASE_URL=sqlite+aiosqlite:///./.local/worker.db \
-JOB_TOKEN_HMAC_SECRET=dev-secret \
+WORKFLOW_JOB_HMAC_SECRET=dev-secret \
 UV_CACHE_DIR=/tmp/uv-cache uv run uvicorn worker.api.app:create_app --factory --host 0.0.0.0 --port 8080
 ```
 
 ## Environment
 
 Key vars:
-- `GPUS_EXTERNAL_API_BASE` / `WORKER_CREDENTIAL` / `JOB_TOKEN_HMAC_SECRET`
+- `GPUS_EXTERNAL_API_BASE` / `WORKFLOW_WORKER_CREDENTIAL` / `WORKFLOW_JOB_HMAC_SECRET`
 - `MODEL_SOURCE_ORDER=hf,modelscope,oss`
 - `WORKFLOW_BUNDLE_LOCAL_DIR` (local converted bundles for dev/offline)
 - `DATABASE_URL=sqlite+aiosqlite:////var/lib/worker/worker.db`

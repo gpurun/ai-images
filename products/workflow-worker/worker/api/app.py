@@ -23,6 +23,8 @@ from worker.api.schemas import (
     JobError,
     JobRecord,
     JobStatus,
+    WorkflowPackageRequest,
+    WorkflowPackageResponse,
     WorkflowSyncRequest,
     WorkflowSyncResponse,
 )
@@ -33,6 +35,7 @@ from worker.db.repo import JobRepository
 from worker.pipeline.runner import JobRunner
 from worker.util.errors import AuthError
 from worker.workflow.fetcher import WorkflowFetcher
+from worker.workflow.bundler import build_bundle, BundleBuildError
 
 logger = logging.getLogger(__name__)
 
@@ -112,7 +115,8 @@ def create_app(
         return HealthResponse(status=status, comfyui_ready=ready, cache_writable=cache_ok, version=__version__)
 
     @app.get("/internal/workflows")
-    async def list_workflows() -> dict[str, Any]:
+    async def list_workflows(request: Request) -> dict[str, Any]:
+        _require_worker_auth(request)
         """List local workflow bundles when WORKFLOW_BUNDLE_LOCAL_DIR is configured."""
         root = (settings.workflow_bundle_local_dir or "").strip()
         if not root:
@@ -122,9 +126,19 @@ def create_app(
         if index.is_file():
             return {"source": "local", **json.loads(index.read_text(encoding="utf-8"))}
         bundles: list[dict[str, Any]] = []
-        for wf_json in sorted(base.glob("*/1.0.0/workflow.json")):
-            wf_id = wf_json.parents[1].name
-            bundles.append({"workflow_id": wf_id, "version": "1.0.0", "path": f"{wf_id}/1.0.0"})
+        for wf_json in sorted(base.glob("*/*/workflow.json")):
+            version = wf_json.parent.name
+            slug = wf_json.parents[1].name
+            wf_id = slug
+            meta = wf_json.parent / "bundle.json"
+            if meta.is_file():
+                try:
+                    m = json.loads(meta.read_text(encoding="utf-8"))
+                    wf_id = str(m.get("workflow_id") or wf_id)
+                except Exception:
+                    pass
+            bundles.append({"workflow_id": wf_id, "version": version, "slug": slug, "path": f"{slug}/{version}"})
+        bundles.sort(key=lambda x: (str(x.get("workflow_id")), str(x.get("version"))))
         return {"source": "local", "bundles": bundles}
 
     @app.post("/internal/jobs", response_model=JobCreateResponse)
@@ -206,7 +220,8 @@ def create_app(
         return record
 
     @app.post("/internal/workflows/sync", response_model=WorkflowSyncResponse)
-    async def sync_workflow(body: WorkflowSyncRequest) -> WorkflowSyncResponse:
+    async def sync_workflow(body: WorkflowSyncRequest, request: Request) -> WorkflowSyncResponse:
+        _require_worker_auth(request)
         fetcher = WorkflowFetcher(settings)
         try:
             loaded, cached = await fetcher.ensure_bundle(
@@ -223,6 +238,48 @@ def create_app(
             raise HTTPException(status_code=502, detail=str(exc)) from exc
         finally:
             await fetcher.aclose()
+
+    def _require_worker_auth(request: Request) -> None:
+        expected = settings.worker_credential
+        if expected and (request.headers.get("authorization") or "") != f"Bearer {expected}":
+            raise HTTPException(status_code=401, detail="unauthorized")
+
+    @app.post("/internal/workflows/package", response_model=WorkflowPackageResponse)
+    async def package_workflow(body: WorkflowPackageRequest, request: Request) -> WorkflowPackageResponse:
+        _require_worker_auth(request)
+        root = (settings.workflow_bundle_local_dir or "").strip()
+        if not root:
+            raise HTTPException(status_code=400, detail="WORKFLOW_BUNDLE_LOCAL_DIR is not configured")
+        try:
+            result = build_bundle(
+                output_root=root,
+                workflow=body.workflow,
+                workflow_id=body.workflow_id,
+                version=body.version,
+                slug=body.slug,
+                title=body.title,
+                description=body.description,
+                category=body.category,
+                gpu=body.gpu,
+                timeout_seconds=body.timeout_seconds,
+                expose_params=body.expose_params,
+                custom_nodes=body.custom_nodes,
+                model_overrides=body.model_overrides,
+                update_index=body.update_index,
+            )
+        except BundleBuildError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+        files = sorted([p.name for p in result.bundle_dir.iterdir() if p.is_file()])
+        return WorkflowPackageResponse(
+            workflow_id=result.workflow_id,
+            version=result.version,
+            slug=result.slug,
+            bundle_dir=str(result.bundle_dir),
+            index_path=str(result.index_path),
+            files=files,
+        )
 
     @app.exception_handler(AuthError)
     async def auth_handler(_request: Request, exc: AuthError) -> JSONResponse:

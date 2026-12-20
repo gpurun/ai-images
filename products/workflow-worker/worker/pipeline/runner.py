@@ -217,16 +217,12 @@ class JobRunner:
         return graph
 
     async def _callback(self, job: JobCreate, record: JobRecord) -> None:
+        status = "succeeded" if record.status == JobStatus.succeeded else "cancelled" if record.status == JobStatus.cancelled else "failed"
         payload = CallbackPayload(
             job_id=job.job_id,
             run_id=job.run_id,
-            status=(
-                "succeeded"
-                if record.status == JobStatus.succeeded
-                else "cancelled"
-                if record.status == JobStatus.cancelled
-                else "failed"
-            ),
+            worker_job_id=job.job_id,
+            status=status,
             stage=record.stage,
             error=record.error,
             output=record.output,

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "${ENABLE_COMFYUI:-1}" != "1" ]; then
+  echo "[comfyui] disabled"
+  exec sleep infinity
+fi
+cd "${COMFY_DIR:-/opt/ComfyUI}"
+exec python main.py --listen "${COMFYUI_LISTEN_HOST:-127.0.0.1}" --port "${COMFYUI_PORT:-8188}"

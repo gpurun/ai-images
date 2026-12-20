@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "${ENABLE_OPENCHAMBER:-1}" != "1" ]; then
+  echo "[openchamber] disabled"
+  exec sleep infinity
+fi
+export HOME="${HOME:-/root}"
+export OPENCHAMBER_HOST="${OPENCHAMBER_HOST:-0.0.0.0}"
+export OPENCHAMBER_PORT="${OPENCHAMBER_PORT:-4096}"
+export OPENCHAMBER_DATA_DIR="${OPENCHAMBER_DATA_DIR:-/var/lib/openchamber}"
+args=(serve --host "${OPENCHAMBER_HOST}" --port "${OPENCHAMBER_PORT}" --foreground)
+if [ -n "${OPENCHAMBER_UI_PASSWORD:-}" ]; then
+  args+=(--ui-password "${OPENCHAMBER_UI_PASSWORD}")
+fi
+exec openchamber "${args[@]}"
