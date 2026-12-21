@@ -189,8 +189,9 @@ async def test_success_order_workflow_then_models_then_execute(settings, tmp_pat
     assert comfy.calls[0] == "is_ready"
     assert "queue_prompt" in comfy.calls
     assert up.calls == ["upload"]
-    assert cb.payloads[0].status == "succeeded"
-    assert cb.payloads[0].run_id == "run_1"
+    # running callback is emitted when execution starts, terminal callback last
+    assert [p.status for p in cb.payloads] == ["running", "succeeded"]
+    assert cb.payloads[-1].run_id == "run_1"
 
 
 @pytest.mark.asyncio
@@ -275,7 +276,7 @@ async def test_failure_stage_upload(settings):
     record = await runner.run(job, _record(job))
     assert record.status == JobStatus.failed
     assert record.stage == STAGE_UPLOAD
-    assert cb.payloads[0].stage == STAGE_UPLOAD
+    assert cb.payloads[-1].stage == STAGE_UPLOAD
 
 
 def test_no_price_fields_in_worker_modules():

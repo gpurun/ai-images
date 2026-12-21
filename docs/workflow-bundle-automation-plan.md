@@ -134,18 +134,13 @@ python products/workflow-worker/tools/package_bundle.py \
 2. 运行 1 条打包命令（上面的 `package_bundle.py`），自动生成 bundle + 更新 index。
 3. （仅首次/模型未知时）补一次 `models.json` 的 `sources/sha256/target`；之后复用不再改。
 
-完成后复用（无需再进 ComfyUI）：
+完成后复用（无需再进 ComfyUI）：用户从业务页面（`apps/web` / `apps/api`）提交一次运行请求，
+`apps/gpus` 将其放入对应组织的 `queued` 队列；worker 主动 claim 后执行并回报。
+worker 运行时不暴露 `POST /internal/jobs`（已下线），gpurun 也不主动调 worker。
 
-```json
-POST /internal/jobs
-{
-  "workflow_id": "my-flow",
-  "workflow_version": "1.0.0",
-  "params": { "prompt": "...", "seed": 42 }
-}
-```
-
-（字段按 worker 实际 schema；业务系统对外只暴露 `workflow_id/version/params`。）
+业务侧提交的是 `workflow_id/version/params`，状态与计费全部由 `apps/gpus` 维护；
+worker 只拿到鉴权后的 job（含 bundle/模型下载地址、结果上传 URL、callback/heartbeat URL），
+不知道价格/用户/支付信息。详见 `docs/gpurun/gpurun-worker-api-spec.md`。
 
 ### 方案 B（平台化，面向最终用户“1 次发布”）
 

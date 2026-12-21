@@ -21,7 +21,7 @@ def _http_json(method: str, url: str, token: str, payload: dict | None = None) -
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Register (and optionally upload/publish) a workflow bundle to gpurun")
     ap.add_argument("--gpurun-base-url", required=True, help="e.g. https://gpurun.example.com")
-    ap.add_argument("--token", required=True)
+    ap.add_argument("--token", required=True, help="global management credential for gpurun publish APIs (not the per-worker runtime token)")
     ap.add_argument("--bundle-dir", required=True)
     ap.add_argument("--upload", action="store_true", help="Upload archive via upload-url before register")
     ap.add_argument("--publish", action="store_true")

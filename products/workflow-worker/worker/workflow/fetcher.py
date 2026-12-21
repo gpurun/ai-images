@@ -118,7 +118,7 @@ class WorkflowFetcher:
     async def fetch_bundle_meta(self, workflow_id: str, version: str) -> BundleMeta:
         base = self.settings.gpus_external_api_base
         if not base:
-            raise WorkflowFetchError("GPUS_EXTERNAL_API_BASE is not configured")
+            raise WorkflowFetchError("GPURUN_BASE_URL is not configured")
         url = f"{base}/api/internal/workflow-bundles/{workflow_id}/{version}"
         client = await self._client_get()
         resp = await client.get(url, headers=self._auth_headers())

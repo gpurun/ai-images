@@ -4,6 +4,13 @@
 > GPU 镜像只负责“按给定工作流和模型把任务跑出来”，不认识价格、不认识订单、不碰支付。
 > 价格、支付、余额、账单、退款，全部由单独的业务/计费应用负责。
 
+> **运行时链路已升级（v2，已确认）**：本文第 4/6 节里“业务 API 把任务发给执行镜像 /
+> `POST /internal/jobs` / worker 被动态调度”的描述是 v1 历史设计，已被取代。
+> 现行模型为 **worker 主动 claim**：用户从 `apps/web`/`apps/api` 提交 -> `apps/gpus` 入队 ->
+> worker 主动拉取并执行、回报状态；gpurun 不主动连 worker，worker 运行时也不再暴露
+> `/internal/jobs`。以 `docs/gpurun/gpurun-worker-api-spec.md` 和
+> `../openroute-cloud/docs/design/workflow/gpurun-worker-alignment-plan.md` 为准。
+
 ---
 
 ## 0. 一句话讲清楚

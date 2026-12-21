@@ -31,9 +31,12 @@ class Settings(BaseSettings):
     model_cache_dir: str = "/var/lib/worker/models"
     workflow_bundle_cache_dir: str = "/var/lib/worker/bundles"
     workflow_bundle_local_dir: str = ""
-    gpus_external_api_base: str = Field(default="", validation_alias=AliasChoices("GPUS_EXTERNAL_API_BASE", "gpus_external_api_base"))
-    worker_credential: str = Field(default="", validation_alias=AliasChoices("WORKFLOW_WORKER_CREDENTIAL", "worker_credential"))
+    gpus_external_api_base: str = Field(default="", validation_alias=AliasChoices("GPURUN_BASE_URL", "GPUS_EXTERNAL_API_BASE", "gpus_external_api_base"))
+    worker_credential: str = Field(default="", validation_alias=AliasChoices("WORKFLOW_WORKER_TOKEN", "WORKFLOW_WORKER_CREDENTIAL", "worker_credential"))
     job_token_hmac_secret: str = Field(default="", validation_alias=AliasChoices("WORKFLOW_JOB_HMAC_SECRET", "job_token_hmac_secret"))
+    worker_id: str = Field(default="", validation_alias=AliasChoices("WORKER_ID", "worker_id"))
+    poll_interval_seconds: float = Field(default=2.0, validation_alias=AliasChoices("POLL_INTERVAL", "POLL_INTERVAL_SECONDS", "poll_interval_seconds"), gt=0)
+    lease_seconds: int = Field(default=60, validation_alias=AliasChoices("LEASE_SECONDS", "lease_seconds"), ge=30)
     model_source_order_raw: str = Field(
         default="hf,modelscope,oss",
         validation_alias=AliasChoices("MODEL_SOURCE_ORDER", "model_source_order_raw", "model_source_order"),
@@ -59,6 +62,14 @@ class Settings(BaseSettings):
     @property
     def comfyui_base_url(self) -> str:
         return f"http://{self.comfyui_host}:{self.comfyui_port}"
+
+    @property
+    def gpurun_base_url(self) -> str:
+        return self.gpus_external_api_base.rstrip("/")
+
+    @property
+    def heartbeat_interval_seconds(self) -> float:
+        return max(5.0, self.lease_seconds / 3.0)
 
     @property
     def model_source_order(self) -> tuple[str, ...]:

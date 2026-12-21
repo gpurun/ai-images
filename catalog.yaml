@@ -327,9 +327,12 @@ products:
       COMFYUI_PORT: 8188
       WEIGHTS_ROOT: /models
       MODEL_SOURCE_ORDER: hf,modelscope,oss
-      GPUS_EXTERNAL_API_BASE: ""
-      WORKER_CREDENTIAL: ""
-      JOB_TOKEN_HMAC_SECRET: ""
+      GPURUN_BASE_URL: ""
+      WORKER_ID: ""
+      WORKFLOW_WORKER_TOKEN: ""
+      WORKFLOW_JOB_HMAC_SECRET: ""
+      POLL_INTERVAL: "2"
+      LEASE_SECONDS: "60"
     resources:
       gpu: required
       vram_min_gb: 24
@@ -340,9 +343,10 @@ products:
         -p 8080:8080 \
         -v $(pwd)/models:/models \
         -v $(pwd)/output:/output \
-        -e GPUS_EXTERNAL_API_BASE=https://gpus.example.internal \
-        -e WORKER_CREDENTIAL=... \
-        -e JOB_TOKEN_HMAC_SECRET=... \
+        -e GPURUN_BASE_URL=https://gpus.example.internal \
+        -e WORKER_ID=worker-01 \
+        -e WORKFLOW_WORKER_TOKEN=... \
+        -e WORKFLOW_JOB_HMAC_SECRET=... \
         ghcr.io/gpurun/product/workflow-worker:v1
     links:
       comfyui: https://github.com/comfyanonymous/ComfyUI

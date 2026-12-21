@@ -3,7 +3,7 @@
 When WORKFLOW_ID is set, download/load the workflow bundle and models, then install
 workflow JSON into ComfyUI user workflows so the UI can open it after start.
 
-Supports both external API mode (GPUS_EXTERNAL_API_BASE) and local bundle mode
+Supports both external API mode (GPURUN_BASE_URL) and local bundle mode
 (WORKFLOW_BUNDLE_LOCAL_DIR).
 """
 
@@ -39,7 +39,7 @@ async def bootstrap_bound_workflow(settings: Settings | None = None) -> Path | N
         return None
     if not settings.gpus_external_api_base and not settings.workflow_bundle_local_dir:
         raise RuntimeError(
-            "WORKFLOW_ID is set but neither GPUS_EXTERNAL_API_BASE nor WORKFLOW_BUNDLE_LOCAL_DIR is configured"
+            "WORKFLOW_ID is set but neither GPURUN_BASE_URL nor WORKFLOW_BUNDLE_LOCAL_DIR is configured"
         )
 
     wf = WorkflowFetcher(settings)

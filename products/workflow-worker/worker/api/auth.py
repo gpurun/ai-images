@@ -47,6 +47,7 @@ def verify_job_token(
     secret: str,
     *,
     expected: JobCreate | None = None,
+    expected_worker_id: str = "",
     now: int | None = None,
 ) -> JobTokenClaims:
     if not secret:
@@ -90,5 +91,8 @@ def verify_job_token(
             raise AuthError("workflow_id mismatch with token")
         if claims.workflow_version != expected.workflow_version:
             raise AuthError("workflow_version mismatch with token")
+
+    if expected_worker_id and claims.worker_id != expected_worker_id:
+        raise AuthError("worker_id mismatch with token")
 
     return claims

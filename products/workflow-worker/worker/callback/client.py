@@ -52,7 +52,7 @@ class CallbackClient:
             return override
         base = self.settings.gpus_external_api_base
         if not base:
-            raise RuntimeError("GPUS_EXTERNAL_API_BASE is not configured")
+            raise RuntimeError("GPURUN_BASE_URL is not configured")
         return f"{base}/api/internal/workflow-runs/{run_id}/callback"
 
     async def send(self, payload: CallbackPayload, *, callback_url: str | None = None) -> bool:

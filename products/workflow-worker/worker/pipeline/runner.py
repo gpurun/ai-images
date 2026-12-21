@@ -103,6 +103,7 @@ class JobRunner:
             record.status = JobStatus.running
             record.stage = STAGE_EXECUTE
             await self._emit(record)
+            await self._callback(job, record, status="running")
             if not await self.comfy_process.is_ready():
                 raise StageError(STAGE_EXECUTE, "ComfyUI is not ready")
             workflow = self._apply_params(loaded.workflow, job.params, getattr(loaded, "param_bindings", {}))
@@ -185,8 +186,15 @@ class JobRunner:
                 apply_target(target, params[param_key])
         return graph
 
-    async def _callback(self, job: JobCreate, record: JobRecord) -> None:
-        status = "succeeded" if record.status == JobStatus.succeeded else "cancelled" if record.status == JobStatus.cancelled else "failed"
+    async def _callback(
+        self,
+        job: JobCreate,
+        record: JobRecord,
+        *,
+        status: str | None = None,
+    ) -> None:
+        if status is None:
+            status = "succeeded" if record.status == JobStatus.succeeded else "cancelled" if record.status == JobStatus.cancelled else "failed"
         payload = CallbackPayload(
             job_id=job.job_id,
             run_id=job.run_id,

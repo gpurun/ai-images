@@ -43,17 +43,31 @@ cd products/workflow-worker
 UV_CACHE_DIR=/tmp/uv-cache uv sync --group dev
 UV_CACHE_DIR=/tmp/uv-cache uv run pytest -q
 
-# local bundle smoke (no external API)
+# local bundle smoke (no external API; only /healthz + workflow dev helpers are served)
 WORKFLOW_BUNDLE_LOCAL_DIR=./workflow-bundles \
 DATABASE_URL=sqlite+aiosqlite:///./.local/worker.db \
 WORKFLOW_JOB_HMAC_SECRET=dev-secret \
 UV_CACHE_DIR=/tmp/uv-cache uv run uvicorn worker.api.app:create_app --factory --host 0.0.0.0 --port 8080
 ```
 
+## Runtime model (worker-active)
+
+The worker is the only initiator: it polls `POST /api/internal/workflow-workers/claim`,
+executes the claimed job through `JobRunner`, supervises it with
+`POST /api/internal/workflow-runs/{runId}/heartbeat`, and reports status via the
+signed callback URL. gpus never connects to the worker; there is no
+`POST /internal/jobs` runtime endpoint.
+
 ## Environment
 
-Key vars:
-- `GPUS_EXTERNAL_API_BASE` / `WORKFLOW_WORKER_CREDENTIAL` / `WORKFLOW_JOB_HMAC_SECRET`
+Key runtime vars:
+- `GPURUN_BASE_URL` (gpus base URL; `GPUS_EXTERNAL_API_BASE` still accepted)
+- `WORKER_ID` (must match the id registered in gpus)
+- `WORKFLOW_WORKER_TOKEN` (per-worker token from gpus console; fallback `WORKFLOW_WORKER_CREDENTIAL`)
+- `WORKFLOW_JOB_HMAC_SECRET` (callback/job-token HMAC)
+- `POLL_INTERVAL` (seconds, default 2) / `LEASE_SECONDS` (default 60)
+
+Other vars:
 - `MODEL_SOURCE_ORDER=hf,modelscope,oss`
 - `WORKFLOW_BUNDLE_LOCAL_DIR` (local converted bundles for dev/offline)
 - `DATABASE_URL=sqlite+aiosqlite:////var/lib/worker/worker.db`

@@ -64,6 +64,10 @@ class JobCreate(BaseModel):
     output: OutputSpec | dict[str, Any] = Field(default_factory=dict)
     timeout_seconds: int = Field(default=900, ge=1)
     callback_url: str | None = None
+    heartbeat_url: str | None = None
+    lease_expires_at: str | None = None
+    worker_job_id: str | None = None
+    worker_id: str | None = None
     token: str = Field(description="HMAC-signed job token")
 
     @model_validator(mode="before")
@@ -89,6 +93,7 @@ class JobTokenClaims(BaseModel):
     workflow_version: str
     exp: int | None = None
     iat: int | None = None
+    worker_id: str | None = None
     nonce: str | None = None
 
     @model_validator(mode="before")

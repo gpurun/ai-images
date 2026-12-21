@@ -1,216 +1,265 @@
-# gpurun <-> workflow-worker API 规范（v1，canonical）
+# gpurun <-> workflow-worker API 规范（v2：worker 主动拉取）
 
-> 状态：已确认（2026-12-20）。系统未上线，按本规范直接实现，不保留兼容层。
-> 
-> 目的：定义 `ai-images/products/workflow-worker` 与 `gpurun`（apps/gpus / 控制面）之间的交互契约，支撑“开发后一句话打包发布 -> 按 workflow_id/version 复用执行”。
-> 
-> 边界：worker 只负责工作流执行；**不包含价格/支付/退款/余额/账单字段**。计费与鉴权在 gpurun。
+> 状态：**已确认（模型 A）；实现中**。  
+> 核心变化：由“gpurun 主动 dispatch 到 worker”改为“worker 主动向 gpurun claim 任务”。  
+> 目的：适配多 worker、单 gpurun；gpurun 不维护 worker 地址，不反向连接 worker。
+>
+> **worker 运行时只和 apps/gpus 通信**（+ 按 gpus 返回的 URL 访问对象存储）。`apps/api` / `apps/web` 属于业务入口/治理链路，只把 run 放进 gpus 队列，不出现在 worker 运行时链路里。见第 6 节。
 
 ## 1. 角色
 
-- **gpurun（控制面 / apps/gpus）**：用户/鉴权、计费、工作流目录与版本登记、模型/Bundle 元数据、任务调度、回调接收、结果查询。
-- **workflow-worker（数据面 / 执行镜像）**：拉取 bundle、下载模型（HF/ModelScope/OSS）、绑定 params、调用本地 ComfyUI、上传结果、回调状态。
-- **OpenChamber dev 镜像**：开发调试 ComfyUI 工作流并产出 API workflow JSON；可调用打包工具/内部接口生成 bundle。
+- **gpurun（apps/gpus，唯一控制面）**：目录/版本/报价/计费/run 状态机；暴露内部 API 供 worker 拉取与回报。**worker 运行时唯一对接的平台模块。**
+- **workflow-worker（ai-images，多实例）**：主动 claim 任务，拉 bundle/模型，执行 ComfyUI，上传结果，heartbeat/callback。只认 gpus，不知道 apps/api/apps/web/用户是谁。
+- **apps/web/apps/api/CI**：业务入口/发布治理/对外 facade；只调 gpus，不直连 worker，不参与 worker 运行时链路。
+
+## 1.5 worker 归属（模型 A：用户自建 worker，已确认）
+
+- 每个 worker 由某个用户/租户部署；gpus 签发**专属 token**，库里只存 hash + hint，明文只在创建/注入时给出。
+- 归属字段：`organization_id / user_id / tenant_id`（`tenant_id` 由 `resolveBillingTenantId(organization_id)` 得到），存于 gpus 的 `workflow_worker` 注册表。
+- 运行时**只用 token 反查归属**；请求体里的 `worker_id/userId/tenantId` 只作审计参考，不可信。
+- claim 只在该 worker 所属组织的 `queued` run 中原子抢占；heartbeat/callback 校验 run 归属与 `worker_id`。
+- 全局 `WORKFLOW_WORKER_CREDENTIAL` 只用于 CI/发布治理等管理接口，worker 运行时用专属 token。
+- token 轮换/吊销 = 改 `credential_hash`，即刻生效。
 
 ## 2. 核心对象
 
-### 2.1 Workflow Bundle（可复用执行单元）
+### 2.1 Workflow Bundle（不变）
+`workflow.json + params.json + schema.json + models.json + resources.json + bundle.json + custom_nodes.txt + README.md`，`tar.zst`（兼容 tar.gz/zip/tar）。
 
-目录（一个版本不可变）：
-
-```text
-<slug>/<version>/
-  bundle.json
-  workflow.json          # ComfyUI API prompt 格式（执行）
-  params.json            # params -> node_id/input 绑定（复用关键）
-  schema.json            # 对外输入输出说明
-  models.json            # 模型清单（name/target/sha256/sources）
-  resources.json         # category/gpu/timeout/class_types/custom_nodes
-  custom_nodes.txt
-  README.md
-```
-
-`index.json`（本地/仓库索引）：
-```json
-{"bundles":[{"workflow_id":"...","version":"1.0.0","slug":"...","path":"<slug>/1.0.0","category":"image","model_count":3,"custom_nodes":[]}]}
-```
-
-### 2.2 复用调用（业务侧概念）
-
-用户/业务侧最终只传：
+### 2.2 复用调用
 ```json
 {"workflow_id":"my-flow","workflow_version":"1.0.0","params":{"prompt":"...","seed":42}}
 ```
 
-## 3. gpurun -> worker（内部调度 API）
+## 3. worker -> gpurun（全部由 worker 主动发起）
 
-worker 暴露内网 API（默认 `:8080`，仅内网）。gpurun 调用。
+统一鉴权：`Authorization: Bearer <该 worker 的专属 token>`（内网）。gpus 反查 `hash(token) -> workflow_worker` 得到 org/user/tenant；请求体身份字段只作审计。
 
-### 3.1 健康检查
-`GET /healthz`
-
-响应：
+### 3.1 Claim Job
+`POST /api/internal/workflow-workers/claim`
 ```json
-{"status":"ok|degraded","comfyui_ready":true,"cache_writable":true,"version":"0.1.0"}
+{"worker_id":"worker-uuid","comfy_line":"0.4x","capabilities":{"gpus":["24GB+"]},"lease_seconds":60}
 ```
-
-### 3.2 创建执行任务
-`POST /internal/jobs`（内网；当配置 `WORKFLOW_WORKER_CREDENTIAL` 时需 `Authorization: Bearer <WORKFLOW_WORKER_CREDENTIAL>`）
-
-请求（`JobCreate`，`extra=forbid`）：
+返回：
 ```json
-{
-  "job_id": "job_xxx",
-  "run_id": "run_xxx",
-  "workflow_id": "my-flow",
-  "workflow_version": "1.0.0",
-  "workflow_ref": "my-flow@1.0.0",
-  "params": {"prompt": "a cat", "seed": 42},
-  "output": {"scheme":"presigned_put","url":"https://...","result_path":"runs/run_xxx/"},
-  "timeout_seconds": 900,
-  "callback_url": "https://gpurun.internal/api/internal/workflow-runs/run_xxx/callback",
-  "token": "<HMAC signed token>"
-}
+{"job":{
+  "job_id":"run_xxx","run_id":"run_xxx","workflow_id":"wf","workflow_version":"1.0.0",
+  "params":{},
+  "output":{"scheme":"presigned_put","url":"https://...","object_key":"workflow-runs/run_xxx/result.zip","result_path":"workflow-runs/run_xxx/result.zip"},
+  "timeout_seconds":900,
+  "callback_url":"https://<gpus>/api/internal/workflow-runs/run_xxx/callback",
+  "heartbeat_url":"https://<gpus>/api/internal/workflow-runs/run_xxx/heartbeat",
+  "token":"<base64url.claims>.<base64url.sig>",
+  "lease_expires_at":"2026-01-01T00:01:00Z"
+}}
 ```
+或 `{"job":null}`。gpus 先由 token 反查归属，**只在该组织的 queued run 中原子抢占** -> dispatching；`worker_id` 必须与 token 绑定记录一致。
 
-约束：
-- 禁止字段（出现即 422）：`amount/price/currency/refund/quote_id/payment_token/billing/unit_price/total_price`。
-- `token` 为 HMAC-SHA256 签名（见 3.6）。
+### 3.2 Job Token（gpurun 签发，worker 校验）
+claims（canonical JSON）：`{"exp":...,"job_id":"...","run_id":"...","workflow_id":"...","workflow_version":"...","worker_id":"...","nonce":"..."}`  
+token=`base64url(claims).base64url(hmac_sha256(WORKFLOW_JOB_HMAC_SECRET, claims_part))`。  
+worker 校验：签名、exp、body 一致、worker_id 一致。
 
-响应：
+### 3.3 Heartbeat（续租 + 控制信号）
+`POST /api/internal/workflow-runs/{runId}/heartbeat`
 ```json
-{"job_id":"job_xxx","status":"queued"}
+{"job_id":"run_xxx","worker_id":"worker-uuid","stage":"running","metrics":{"comfy_prompt_id":"p1"}}
 ```
+返回：`{"ok":true,"desired_state":"running|cancelled","lease_expires_at":"..."}`。  
+worker 看到 `cancelled` 时中断 ComfyUI 并上报 cancelled callback。
 
-### 3.3 查询任务
-`GET /internal/jobs/{job_id}` -> `JobRecord`
-
-`status`：`queued|downloading_workflow|downloading_models|running|uploading|succeeded|failed|cancelled`
-
-### 3.4 取消任务
-`POST /internal/jobs/{job_id}/cancel` -> `JobRecord`
-
-### 3.5 预同步 bundle（可选）
-`POST /internal/workflows/sync`（当配置 `WORKFLOW_WORKER_CREDENTIAL` 时需 `Authorization: Bearer <WORKFLOW_WORKER_CREDENTIAL>`）
-```json
-{"workflow_id":"my-flow","version":"1.0.0","workflow_ref":"...","sha256":"..."}
-```
-响应：本地路径/是否缓存。用于提前拉包/预热。
-
-### 3.6 本地开发打包（内部/开发）
-`POST /internal/workflows/package`（需 worker 配置 `WORKFLOW_BUNDLE_LOCAL_DIR`；当配置 `WORKFLOW_WORKER_CREDENTIAL` 时需 `Authorization: Bearer <WORKFLOW_WORKER_CREDENTIAL>`）
+### 3.4 Callback（状态事实，终态幂等）
+`POST /api/internal/workflow-runs/{runId}/callback`
 ```json
 {
-  "workflow_id":"my-flow","version":"1.0.0","slug":"my-flow",
-  "title":"My Flow","category":"image","gpu":"24GB+","timeout_seconds":900,
-  "workflow": { "...ComfyUI API workflow..." },
-  "expose_params":["prompt","seed"],"custom_nodes":[],"model_overrides":[],
-  "update_index": true
+  "job_id":"run_xxx","run_id":"run_xxx","worker_job_id":"worker-uuid:run_xxx",
+  "status":"running|succeeded|failed|cancelled",
+  "stage":"download_bundle|download_models|execute|upload",
+  "started_at":"...","finished_at":"...",
+  "error":{"code":"...","message":"...","stage":"..."},
+  "output":{"scheme":"presigned_put","object_key":"workflow-runs/run_xxx/result.zip","result_path":"workflow-runs/run_xxx/result.zip","primary":"result.zip","files":["..."],"archive":{"format":"zip"}},
+  "metrics":{}
 }
 ```
-响应：`bundle_dir/index_path/files`。用于 OpenChamber/CI 一键打包发布到本地 bundle root。**非 gpurun 生产发布路径**。
+鉴权：必须带 `Authorization: Bearer <该 worker 专属 token>`；配置 `WORKFLOW_JOB_HMAC_SECRET` 时必须带 `x-workflow-signature`（HMAC-SHA256 body）。两者任一失败即 401。
 
-### 3.7 Job Token（HMAC，canonical）
-算法：HMAC-SHA256，secret=`WORKFLOW_JOB_HMAC_SECRET`（两侧一致）。  
-claims（canonical JSON，key 排序）：
-```json
-{"exp":1735689600,"job_id":"run_xxx","run_id":"run_xxx","workflow_id":"wf_xxx","workflow_version":"1.0.0"}
+### 3.5 Bundle 元数据
+`GET /api/internal/workflow-bundles/{workflowId}/{version}`  
+返回：`{workflow_id,version,bundle:{download_url,sha256,size_bytes},download_url,sha256,size_bytes}`。
+
+### 3.6 Model 清单
+`GET /api/internal/workflow-bundles/{workflowId}/{version}/models`  
+返回：`{"models":[{"name","target","sha256","size_bytes","sources":{"hf":{},"modelscope":{},"oss":{"download_url":"..."}}}]}`。
+
+### 3.7 结果下载地址（可选）
+`GET /api/internal/workflow-runs/{runId}/result-url`。
+
+## 4. 发布/治理 API（CI/apps/web，非 worker 运行时）
+
+- `POST /api/internal/workflow-bundles/upload-url`
+- `POST /api/internal/workflow-bundles/register`
+- `POST /api/internal/workflow-bundles/{workflowId}/{version}/publish`
+
+（参数不变，见 v1；由 gpurun 实现。）
+
+## 5. 状态机
+
+```mermaid
+stateDiagram-v2
+  [*] --> queued: create run + reserve fees
+  queued --> dispatching: worker claim (atomic)
+  dispatching --> running: running callback/heartbeat
+  running --> succeeded: success callback + capture fees
+  running --> failed: failed callback + release fees
+  running --> cancelled: cancel requested -> worker sees via heartbeat -> cancelled callback
+  dispatching --> cancelled: cancel requested before start
+  queued --> cancelled: cancel requested
+  dispatching --> timed_out: lease/timeout expired
+  running --> timed_out: timeout expired
+  timed_out --> [*]
+  succeeded --> [*]
+  failed --> [*]
+  cancelled --> [*]
 ```
-token = `base64url(canonical_json)` + `.` + `base64url(hmac_sha256(secret, payload_part))`。
 
-校验：签名、`exp`、claims 与 body `job_id/run_id/workflow_id/workflow_version` 一致；禁止价格/支付字段。
-参考实现：`worker/api/auth.py`。
+## 6. 时序图（按链路分开）
 
-## 4. worker -> gpurun（控制面 API，worker 主动调用）
+**worker 运行时只和 apps/gpus 通信。** `apps/api` / `apps/web` 属于业务入口/治理链路，只把 run 放进 gpus 队列，不参与 worker 执行。两条链路时间上解耦，分开画。
 
-均使用 `Authorization: Bearer <WORKFLOW_WORKER_CREDENTIAL>`。
+### 6.1 链路一：业务入口（apps/api / apps/web -> gpus）
+```mermaid
+sequenceDiagram
+  autonumber
+  participant U as 用户/商户/管理员
+  participant Entry as apps/api 或 apps/web 或 gpus控制台
+  participant G as apps/gpus
+  participant DB as DB
+  participant OSS as Object Storage
 
-### 4.1 获取 Bundle 元数据
-`GET {GPUS_EXTERNAL_API_BASE}/api/internal/workflow-bundles/{workflow_id}/{version}`
+  U->>Entry: 创建 run(workflow_id,version,params)
+  Entry->>G: internal create run
+  G->>DB: insert run(status=queued) + reserve fees (idempotent)
+  G-->>Entry: {run_id,status=queued}
+  Entry-->>U: run_id(queued)
+  Note over U,G: 结束。run 在队列里等 worker 主动来领,入口层不碰 worker。
 
-worker 可接受的响应字段（任一形式）：
-```json
-{
-  "download_url": "https://.../bundle.tar.zst",
-  "sha256": "<optional>",
-  "size_bytes": 12345,
-  "bundle": {"download_url": "...", "sha256": "..."}
-}
+  U->>Entry: GET result / cancel
+  Entry->>G: get run/result-url / cancel
+  G->>DB: read / set cancel_requested
+  G->>OSS: presign GET(若已成功)
+  G-->>Entry: {resultDownload.url}
+  Entry-->>U: resultDownload.url
 ```
-- `download_url/url/bundle.download_url` 至少一个。
-- bundle 内容为目录打包（tar/zip）；解包后需包含 `workflow.json`（或 loader 可识别结构）。
 
-### 4.2 获取模型清单（可选但推荐）
-`GET {GPUS_EXTERNAL_API_BASE}/api/internal/workflow-bundles/{workflow_id}/{version}/models`
+### 6.2 链路二：worker 运行时主流程（worker -> gpus + OSS）
+```mermaid
+sequenceDiagram
+  autonumber
+  participant W1 as worker-1
+  participant W2 as worker-2
+  participant G as apps/gpus
+  participant DB as DB
+  participant OSS as Object Storage
 
-响应（任一）：
-```json
-{"models":[{"name":"x.safetensors","sha256":"...","target":"diffusion_models/x.safetensors","sources":{"hf":{...},"modelscope":{...},"oss":{...}}}]}
+  Note over W1,W2: 启动: 读配置 + 本地/healthz
+
+  loop poll (所有 worker)
+    W1->>G: POST /internal/workflow-workers/claim {worker_id:w1}
+    G->>DB: atomic claim queued run -> dispatching + lease + worker_id
+    G-->>W1: {job:null} (if none)
+    W2->>G: POST /internal/workflow-workers/claim {worker_id:w2}
+    G->>DB: atomic claim queued run -> dispatching + lease + worker_id
+    G-->>W2: {job:{run_id,token,params,output,bundle ref...}}
+  end
+
+  W2->>G: GET /internal/workflow-bundles/{wf}/{ver}
+  G-->>W2: {download_url,sha256}
+  W2->>OSS: GET bundle
+  W2->>G: GET /internal/workflow-bundles/{wf}/{ver}/models
+  G-->>W2: {models:[...]}
+  W2->>OSS: GET models (hf/modelscope/oss fallback)
+
+  W2->>G: POST /runs/{run}/callback {status:running,...}
+  G->>DB: mark running (idempotent)
+
+  loop every 15s while running
+    W2->>G: POST /runs/{run}/heartbeat {worker_id,stage}
+    G->>DB: extend lease / read cancel flag
+    G-->>W2: {desired_state:running|cancelled}
+  end
+
+  W2->>W2: execute ComfyUI
+  W2->>OSS: PUT result.zip (presigned)
+  W2->>G: POST /runs/{run}/callback {status:succeeded,output.object_key,...}
+  G->>DB: terminal+idempotent settle (capture fees)
+  G-->>W2: 200
 ```
-或数组 `[...]`。未提供时 worker 回退 bundle 内 `models.json`。
+（全程只有 worker -> gpus、worker -> OSS；无 apps/api、apps/web、用户。）
 
-### 4.3 任务状态回调
-`POST {GPUS_EXTERNAL_API_BASE}/api/internal/workflow-runs/{run_id}/callback`（`callback_url` 也可由任务 body 指定）
+### 6.3 链路二的分支：取消
+```mermaid
+sequenceDiagram
+  autonumber
+  participant U as 用户/管理员(链路一)
+  participant G as apps/gpus
+  participant DB as DB
+  participant W as worker(链路二)
 
-请求见 3.4（canonical envelope）。gpurun 必须幂等处理终态回调。
-- worker 指数退避重试（默认最多 5 次）。
-- gpurun 按 `run_id + terminal status` 幂等；running 回调可重复。
-
-### 4.4 结果下载地址（内部，可选）
-`GET {GPUS_EXTERNAL_API_BASE}/api/internal/workflow-runs/{run_id}/result-url`
-- 用于 worker/控制面取结果 zip 的短时效签名 GET（不暴露价格/支付）。
-
-## 5. gpurun 需提供的发布/登记 API（供平台/CI 调用）
-
-用于“打包后发布到可复用目录”。（v1 已落地 internal API，命名/字段保持 canonical。）
-
-### 5.1 上传 bundle（推荐：对象存储）
-`POST /api/internal/workflow-bundles/upload-url`
-```json
-{"workflow_id":"my-flow","version":"1.0.0","filename":"1.0.0.tar.zst","content_type":"application/octet-stream"}
+  U->>G: cancel run
+  G->>DB: set cancel_requested
+  W->>G: POST /runs/{run}/heartbeat
+  G-->>W: {desired_state:cancelled}
+  W->>W: interrupt ComfyUI prompt
+  W->>G: POST /runs/{run}/callback {status:cancelled}
+  G->>DB: terminal+release fees (idempotent)
 ```
-响应：`{url, expiresAt, object_key, driver, method:"PUT"}`。CI/工具将 `tar.zst` PUT 到 `url`，然后用 `object_key` 作为 `bundle_uri` 登记。
 
-### 5.2 登记 workflow 版本（元数据）
-`POST /api/internal/workflow-bundles/register`
-```json
-{
-  "workflow_id":"my-flow","slug":"my-flow","version":"1.0.0",
-  "name":"My Flow","comfy_line":"0.49","status":"active",
-  "bundle_uri":"workflow-bundles/my-flow/1.0.0/1.0.0.tar.zst",
-  "bundle_sha256":"<sha256>","bundle_size_bytes":12345,
-  "resources":{"category":"image","gpu":"24GB+","timeout_seconds":900},
-  "models":[{"name":"model.safetensors","target":"diffusion_models/model.safetensors"}],
-  "is_latest":true
-}
+### 6.4 链路二的分支：超时/租约丢失
+```mermaid
+sequenceDiagram
+  autonumber
+  participant G as apps/gpus scheduler
+  participant DB as DB
+  participant W as worker
+
+  G->>DB: find running/dispatching runs past timeout/lease
+  G->>DB: mark timed_out/cancelled-by-system + release/settle policy
+  W->>G: heartbeat (late)
+  G-->>W: {desired_state:cancelled}
+  W->>G: callback cancelled/failed (ignored if terminal idempotent)
 ```
-行为：upsert workflow definition + version；`is_latest=true` 时将同 workflow 其它版本标记为非 latest。
 
-### 5.3 发布版本
-`POST /api/internal/workflow-bundles/{workflow_id}/{version}/publish`
-- 将版本置为 `active/is_latest`，并将 definition 置为 `active`。
+### 6.5 发布/治理（CI/运营，非 worker 运行时）
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Dev as Dev/CI
+  participant Gpus as apps/gpus (internal API)
+  participant OSS as Object Storage
 
-### 5.4 发布包内容（最小）
-- `workflow.json`（ComfyUI API prompt graph）
-- `schema.json` / `params.json`（参数 schema + node bindings，供 worker 注入）
-- `models.json`（模型名/target/sha256/sources）
-- `resources.json` / `bundle.json`（元信息，含 archive sha256/size）
-- `custom_nodes.txt`（可选）
-- `README.md`（可选）
+  Dev->>Dev: build bundle.tar.zst + sha256
+  Dev->>Gpus: POST /api/internal/workflow-bundles/upload-url
+  Gpus->>OSS: presign PUT
+  Gpus-->>Dev: {url, object_key}
+  Dev->>OSS: PUT bundle.tar.zst
+  Dev->>Gpus: POST /api/internal/workflow-bundles/register (sha256,size,models,resources)
+  Gpus-->>Dev: {ok, version}
+  Dev->>Gpus: POST /api/internal/workflow-bundles/{id}/{ver}/publish
+  Gpus-->>Dev: {ok}
+```
 
-说明：tar.zst/tar.gz/zip 均可；推荐 `tar.zst`。sha256 以 DB 登记值为准，同时写入 `bundle.json.archive_sha256`。
+## 7. Worker 本地接口（可选，仅本地/调试）
 
-## 6. 一句话发布流程（推荐）
+不再作为 gpurun 调度入口。可保留：
+- `GET /healthz`
+- （dev）`POST /internal/workflows/package`
 
-1. 开发者在 ComfyUI 调通 -> 导出 API `workflow.json`。
-2. 运行 plan：`release_workflow.py ...`（无 `--yes`）查看确认项；无确认项或确认后继续。
-3. 确认后 apply：`release_workflow.py ... --yes` 生成 bundle + 更新 index。
-4. 平台/CI 将 bundle 目录打包上传并调用 gpurun “登记/发布” API（5.x）。
-5. 业务侧只传 `workflow_id/version/params` 发起运行；gpurun 鉴权计费后调用 worker `/internal/jobs`。
+生产执行主循环：`claim -> run -> heartbeat/callback`。  \n启动配置：`GPURUN_BASE_URL`、`WORKFLOW_WORKER_TOKEN`、`WORKER_ID`、`POLL_INTERVAL`、`LEASE_SECONDS`。
 
-## 7. 安全与约束
+## 8. 约束
 
-- worker/gpurun 内部接口仅内网；Bearer/HMAC secret 通过环境变量注入。
-- 价格/支付/退款/余额/用户身份等字段禁止进入 worker job payload / callback / bundle。
-- bundle 版本不可变；变更发布新 version。
-- 模型大文件不入镜像/不入 bundle 包体（只放 manifest）；由 worker 按 manifest 缓存下载。
+- gpurun 不配置 `WORKFLOW_WORKER_ENDPOINT`；不主动连 worker。
+- 每个 worker 有专属 token（模型 A：用户自建 worker），归属 org/user/tenant 由服务端凭据反查，不可跨组织领任务。
+- 价格/支付字段禁止进入 worker payload。
+- callback 幂等；run 终态不可逆。
+- bundle 版本不可变；sha256 以 DB 为准。

@@ -194,7 +194,7 @@ def main() -> None:
     p.add_argument("--custom-node", action="append", default=None)
     p.add_argument("--model-overrides", default=None, help="JSON list or {models:[...]} with target/sources/sha256")
     p.add_argument("--gpurun-base-url", default=None, help="gpurun base URL for upload/register/publish")
-    p.add_argument("--token", default=None, help="WORKFLOW_WORKER_CREDENTIAL for gpurun internal APIs")
+    p.add_argument("--token", default=None, help="global management credential for gpurun publish APIs (not the per-worker runtime token)")
     p.add_argument("--upload", action="store_true", help="Upload bundle archive via gpurun upload-url")
     p.add_argument("--register", action="store_true", help="Register workflow version metadata in gpurun")
     p.add_argument("--publish", action="store_true", help="Publish workflow version in gpurun")
