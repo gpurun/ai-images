@@ -159,6 +159,34 @@ def build_schema(workflow: dict[str, Any], bindings: dict[str, dict[str, Any]], 
     }
 
 
+
+def _normalize_custom_node(entry: Any) -> dict[str, Any]:
+    if isinstance(entry, str):
+        name = entry.strip()
+        item: dict[str, Any] = {"name": name, "required": True}
+        low = name.lower()
+        if low.startswith("todo"):
+            item["status"] = "unconfirmed"
+        if "verify" in low or "built-in" in low:
+            item["status"] = "verify"
+        return item
+    if isinstance(entry, dict):
+        item = dict(entry)
+        item.setdefault("name", str(item.get("name") or item.get("package") or "unknown"))
+        item.setdefault("required", True)
+        return item
+    return {"name": str(entry), "required": True}
+
+
+def build_custom_nodes_manifest(*, workflow_id: str, version: str, custom_nodes: list[Any] | None = None) -> dict[str, Any]:
+    nodes = [_normalize_custom_node(x) for x in (custom_nodes or []) if str(x).strip()]
+    return {
+        "schema_version": 1,
+        "workflow_id": workflow_id,
+        "version": version,
+        "custom_nodes": nodes,
+    }
+
 def model_specs(model_names: list[str], existing: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     by_name = {m.get("name"): m for m in (existing or []) if isinstance(m, dict) and m.get("name")}
     out = []
@@ -276,7 +304,7 @@ def build_bundle(
         "resources_file": "resources.json",
         "schema_file": "schema.json",
         "params_file": "params.json",
-        "custom_nodes_file": "custom_nodes.txt",
+        "custom_nodes_file": "custom_nodes.json",
         "readme_file": "README.md",
     }
     params = {
@@ -301,7 +329,7 @@ Check `params.json` bindings and `models.json` sources/sha256 before production 
     _write_json(bdir / "resources.json", resources)
     _write_json(bdir / "schema.json", schema)
     _write_json(bdir / "params.json", params)
-    (bdir / "custom_nodes.txt").write_text("\n".join(custom_nodes or []) + ("\n" if custom_nodes else ""), encoding="utf-8")
+    _write_json(bdir / "custom_nodes.json", build_custom_nodes_manifest(workflow_id=workflow_id, version=version, custom_nodes=custom_nodes))
     (bdir / "README.md").write_text(readme, encoding="utf-8")
 
     archive_path = archive_sha256 = None

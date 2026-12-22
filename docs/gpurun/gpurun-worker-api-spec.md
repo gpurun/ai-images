@@ -24,7 +24,9 @@
 ## 2. 核心对象
 
 ### 2.1 Workflow Bundle（不变）
-`workflow.json + params.json + schema.json + models.json + resources.json + bundle.json + custom_nodes.txt + README.md`，`tar.zst`（兼容 tar.gz/zip/tar）。
+`workflow.json + params.json + schema.json + models.json + resources.json + bundle.json + custom_nodes.json + README.md`，`tar.zst`（兼容 tar.gz/zip/tar）。
+
+`custom_nodes.json` 为机器可读格式（`schema_version/workflow_id/version/custom_nodes[]`，每项含 `name/required/status/source/ref/notes`）。
 
 ### 2.2 复用调用
 ```json

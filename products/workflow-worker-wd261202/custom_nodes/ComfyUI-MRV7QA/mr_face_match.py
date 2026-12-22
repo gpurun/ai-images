@@ -5,37 +5,32 @@ import numpy as np
 import torch
 import onnxruntime as ort
 
-try:
-    import folder_paths
-    _MODELS_DIR = folder_paths.models_dir
-except Exception:
-    _MODELS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_CUSTOM = os.path.dirname(_HERE)
+_WEIGHTS_ROOT = os.environ.get("WEIGHTS_ROOT", "/models")
 
 
-def _resolve_model(*candidates):
-    for c in candidates:
-        if c and os.path.exists(c):
-            return c
+def _resolve_model(*candidates: str) -> str:
+    for p in candidates:
+        if p and os.path.isfile(p):
+            return p
     return candidates[0]
 
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_CUSTOM = os.path.dirname(_HERE)
 DET_PATH = _resolve_model(
-    os.path.join(_MODELS_DIR, "onnx", "yunet.onnx"),
-    os.path.join(_MODELS_DIR, "yunet.onnx"),
     os.path.join(_CUSTOM, "..", "models", "yunet.onnx"),
+    os.path.join(_WEIGHTS_ROOT, "yunet.onnx"),
+    "/opt/ComfyUI/models/yunet.onnx",
 )
 REC_PATH = _resolve_model(
-    os.path.join(_MODELS_DIR, "insightface", "models", "buffalo_l", "w600k_r50.onnx"),
-    os.path.join(_MODELS_DIR, "insightface", "w600k_r50.onnx"),
-    os.path.join(_MODELS_DIR, "onnx", "w600k_r50.onnx"),
     os.path.join(_CUSTOM, "..", "models", "insightface", "models", "buffalo_l", "w600k_r50.onnx"),
+    os.path.join(_WEIGHTS_ROOT, "insightface", "models", "buffalo_l", "w600k_r50.onnx"),
+    "/opt/ComfyUI/models/insightface/models/buffalo_l/w600k_r50.onnx",
 )
 SFACE_PATH = _resolve_model(
-    os.path.join(_MODELS_DIR, "onnx", "face_recognition_sface_2021dec.onnx"),
-    os.path.join(_MODELS_DIR, "face_recognition_sface_2021dec.onnx"),
     os.path.join(_CUSTOM, "..", "models", "face_recognition_sface_2021dec.onnx"),
+    os.path.join(_WEIGHTS_ROOT, "face_recognition_sface_2021dec.onnx"),
+    "/opt/ComfyUI/models/face_recognition_sface_2021dec.onnx",
 )
 
 # ArcFace 112x112 五点模板（insightface 标准）

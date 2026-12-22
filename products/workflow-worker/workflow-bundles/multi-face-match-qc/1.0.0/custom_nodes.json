@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_12_多角色比脸",
+  "version": "1.0.0",
+  "custom_nodes": [
+    {
+      "name": "ComfyUI-MRV7QA",
+      "required": true
+    }
+  ]
+}

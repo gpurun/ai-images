@@ -111,26 +111,55 @@ def analyze(workflow: dict[str, Any], *, workflow_id: str, version: str, output_
         if not (spec.get("sources") or ov.get("sources")):
             confirmations.append({
                 "id": f"model_source:{name}",
-                "severity": "warning",
-                "message": f"模型 {name} 缺少下载来源(sources)；生产复用前需补齐（sha256 也建议补齐）。",
+                "severity": "blocking",
+                "message": f"模型 {name} 缺少下载来源(sources)；发布/生产前必须补齐。",
             })
         if not (spec.get("sha256") or ov.get("sha256")):
             confirmations.append({
                 "id": f"model_sha256:{name}",
-                "severity": "info",
-                "message": f"模型 {name} 未填写 sha256（建议生产前补齐）。",
+                "severity": "blocking",
+                "message": f"模型 {name} 缺少 sha256；发布/生产前必须补齐。",
+            })
+        if not (spec.get("size_bytes") or ov.get("size_bytes")):
+            confirmations.append({
+                "id": f"model_size:{name}",
+                "severity": "blocking",
+                "message": f"模型 {name} 缺少 size_bytes；发布/生产前必须补齐。",
             })
 
     # custom nodes
-    if custom_nodes:
-        confirmations.append({
-            "id": "custom_nodes",
-            "severity": "warning",
-            "message": f"工作流声明了自定义节点 {custom_nodes}，请确认目标 worker 镜像已安装这些节点。",
-        })
+    custom_node_items = []
+    for raw in (custom_nodes or []):
+        s = str(raw).strip()
+        if not s:
+            continue
+        low = s.lower()
+        status = "declared"
+        if low.startswith("todo") or "unconfirmed" in low:
+            status = "unconfirmed"
+        elif "verify" in low or "待验证" in s:
+            status = "verify"
+        custom_node_items.append({"name": s, "status": status})
+    if custom_node_items:
+        bad = [c["name"] for c in custom_node_items if c["status"] in ("unconfirmed", "verify")]
+        if bad:
+            confirmations.append({
+                "id": "custom_nodes_unconfirmed",
+                "severity": "blocking",
+                "message": f"custom_nodes 含未确认项（TODO/unconfirmed/verify），发布前必须确认来源+ref: {bad}",
+            })
+        else:
+            confirmations.append({
+                "id": "custom_nodes",
+                "severity": "review",
+                "message": f"工作流声明了自定义节点 {custom_nodes}，请确认目标 worker 镜像已安装这些节点。",
+            })
     else:
-        # heuristic: non-core classes might be custom; but don't guess too hard
-        pass
+        confirmations.append({
+            "id": "custom_nodes_unconfirmed",
+            "severity": "review",
+            "message": f"未声明 custom_nodes。检测到 class_types={class_types}；请确认全部为 ComfyUI 内置节点，否则传 --custom-node。",
+        })
 
     # publish impact
     confirmations.append({
@@ -153,6 +182,7 @@ def analyze(workflow: dict[str, Any], *, workflow_id: str, version: str, output_
         "bindings": bindings,
         "exposed_params": exposed,
         "custom_nodes": custom_nodes or [],
+        "custom_node_items": custom_node_items,
         "confirmations": confirmations,
         "blocking_count": len(blocking),
         "needs_confirmation": needs_confirmation,
@@ -237,6 +267,17 @@ def main() -> None:
                 print("\nRe-run with --yes to build and publish (update local bundle/index).")
         # non-zero to signal "needs confirmation/apply" in automation
         sys.exit(2 if report["needs_confirmation"] else 0)
+
+    if report.get("blocking_count", 0) and (args.upload or args.register or args.publish):
+        msg = f"blocking confirmations present ({report['blocking_count']}); refusing remote upload/register/publish until resolved"
+        if args.json:
+            print(json.dumps({"ok": False, "mode": "blocked", "message": msg, **report}, ensure_ascii=False, indent=2))
+        else:
+            print(f"[BLOCKED] {msg}")
+            for i, c in enumerate(report["confirmations"], 1):
+                if c.get("severity") == "blocking":
+                    print(f"  - [{c['severity']}] {c['message']}")
+        raise SystemExit(2)
 
     result = build_bundle(
         output_root=args.output_root,

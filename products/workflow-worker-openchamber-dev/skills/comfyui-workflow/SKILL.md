@@ -171,39 +171,52 @@ PY
 ## One-sentence build + publish (recommended)
 
 Use this when the user says "打包/发布这个工作流" and gives `workflow_id` (+ optional version/title).
+Publishing is **CLI/skills only** for now (no OpenChamber panel publish UI). gpurun console already supports manual upload/publish; prefer CLI for automation.
 
-### Step 1 — Plan (shows confirmation items, does NOT write)
+### Step 1 — Plan (no write)
 
 ```bash
 python /workspace/ai-images/products/workflow-worker/tools/release_workflow.py \
   --workflow-json /workspace/myflow.api.json \
   --workflow-id my-flow --version 1.0.0 \
-  --output-root /workspace/ai-images/products/workflow-worker/workflow-bundles
+  --output-root ${WORKFLOW_BUNDLE_LOCAL_DIR:-/workspace/ai-images/products/workflow-worker/workflow-bundles}
 ```
 
-The command prints a PLAN with confirmation items (exposed params, model target/source/sha256, overwrite, custom nodes, publish target). Exit code `2` means confirmation needed; exit code `0` means no blocking/review/warning items. 
+PLAN reports confirmations. Exit `2` = confirmation/blocking items exist. Exit `0` = clear.
+Blocking items (must fix before remote publish): missing model `sha256/size_bytes/source/target`, custom_nodes `TODO/unconfirmed/verify`.
 
-- If there are **no confirmation items**: run the same command with `--apply-if-clear` (or `--yes`) to build+publish immediately.
-- If there **are** confirmation items: show them to the user, wait for confirmation/adjustments, then run with `--yes`.
+- If clear: can apply with `--apply-if-clear` or `--yes`.
+- If not clear: show items to user, fix/confirm, re-run plan, then apply.
 
-### Step 2 — Confirm with user, then apply (build + publish)
-
-Only after the user confirms the listed items, run the same command with `--yes`:
+### Step 2 — Apply local bundle + index (after confirmation)
 
 ```bash
 python /workspace/ai-images/products/workflow-worker/tools/release_workflow.py \
   --workflow-json /workspace/myflow.api.json \
   --workflow-id my-flow --version 1.0.0 \
-  --output-root /workspace/ai-images/products/workflow-worker/workflow-bundles \
+  --output-root ${WORKFLOW_BUNDLE_LOCAL_DIR:-/workspace/ai-images/products/workflow-worker/workflow-bundles} \
   --yes
 ```
 
-`--yes` generates the full bundle (`workflow.json/params.json/schema.json/models.json/resources.json/custom_nodes.txt/bundle.json/README.md`) and updates `index.json` (local publish). Worker reuses it when `WORKFLOW_BUNDLE_LOCAL_DIR` points to that root.
+Generates `workflow.json/params.json/schema.json/models.json/resources.json/custom_nodes.json/bundle.json/README.md` and updates `index.json`.
 
-Optional controls:
-- `--expose-param prompt --expose-param seed` (limit exposed params)
-- `--custom-node comfyui-xxx` (declare custom node dependency)
-- `--model-overrides /workspace/model-overrides.json` (fill target/sources/sha256)
+### Step 3 — Upload/register/publish to gpurun (optional but needed for real reuse)
+
+```bash
+python /workspace/ai-images/products/workflow-worker/tools/register_bundle.py \
+  --gpurun-base-url $GPURUN_BASE_URL \
+  --token $WORKFLOW_WORKER_CREDENTIAL \
+  --bundle-dir ${WORKFLOW_BUNDLE_LOCAL_DIR:-/workspace/ai-images/products/workflow-worker/workflow-bundles}/<slug>/1.0.0 \
+  --upload --publish
+```
+
+`register_bundle.py` validates model sha256/size/source/target and unresolved custom_nodes before upload/register (use `--allow-unconfirmed` only for non-production debugging).
+
+Rules:
+- Do not publish bundles with missing model sha256/size_bytes/sources/target.
+- Do not publish bundles with custom_nodes status `TODO/unconfirmed/verify`.
+- `models=[]` is allowed only for workflows that truly need no model files.
+- `bundle_dir`/version overwrite requires explicit confirmation.
 
 ### Low-level packaging (no confirmation report)
 

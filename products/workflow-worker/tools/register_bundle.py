@@ -18,6 +18,47 @@ def _http_json(method: str, url: str, token: str, payload: dict | None = None) -
     return json.loads(body) if body else {}
 
 
+def _validate_bundle(bundle: dict, models: list, resources: dict, custom_nodes: dict | list | None) -> list[str]:
+    errors: list[str] = []
+    for k in ("workflow_id", "version"):
+        if not bundle.get(k):
+            errors.append(f"bundle.json missing {k}")
+    for i, m in enumerate(models or []):
+        if not isinstance(m, dict):
+            errors.append(f"models[{i}] must be object")
+            continue
+        name = m.get("name") or f"<index:{i}>"
+        if not m.get("target"):
+            errors.append(f"model {name}: missing target")
+        sources = m.get("sources")
+        if not isinstance(sources, dict) or not sources:
+            errors.append(f"model {name}: missing sources")
+        if not m.get("sha256"):
+            errors.append(f"model {name}: missing sha256")
+        if m.get("size_bytes") is None:
+            errors.append(f"model {name}: missing size_bytes")
+    nodes = []
+    if isinstance(custom_nodes, dict) and isinstance(custom_nodes.get("custom_nodes"), list):
+        nodes = custom_nodes["custom_nodes"]
+    elif isinstance(custom_nodes, list):
+        nodes = custom_nodes
+    elif isinstance(resources.get("custom_nodes"), list):
+        # legacy fallback
+        for n in resources["custom_nodes"]:
+            nodes.append({"name": n})
+    for i, n in enumerate(nodes):
+        item = n if isinstance(n, dict) else {"name": str(n)}
+        name = str(item.get("name") or f"<index:{i}>")
+        low = name.lower()
+        status = str(item.get("status") or "").lower()
+        if status in {"unconfirmed", "verify", "todo"} or low.startswith("todo") or "unconfirmed" in low or "verify" in low:
+            errors.append(f"custom_node {name}: unresolved status ({status or 'name-marked'})")
+        if not item.get("source") and status not in {"builtin"} and not low.startswith("comfyui built-in") and not low.startswith("comfyui-builtin"):
+            # source/ref not strictly required for builtin, but recommended; keep as warning-level by not blocking
+            pass
+    return errors
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Register (and optionally upload/publish) a workflow bundle to gpurun")
     ap.add_argument("--gpurun-base-url", required=True, help="e.g. https://gpurun.example.com")
@@ -25,6 +66,7 @@ def main(argv=None) -> int:
     ap.add_argument("--bundle-dir", required=True)
     ap.add_argument("--upload", action="store_true", help="Upload archive via upload-url before register")
     ap.add_argument("--publish", action="store_true")
+    ap.add_argument("--allow-unconfirmed", action="store_true", help="Allow unresolved custom_nodes/models checks (NOT for production)")
     args = ap.parse_args(argv)
 
     base = args.gpurun_base_url.rstrip("/")
@@ -34,6 +76,15 @@ def main(argv=None) -> int:
     models = json.loads((d / "models.json").read_text(encoding="utf-8")) if (d / "models.json").is_file() else []
     if isinstance(models, dict) and isinstance(models.get("models"), list):
         models = models["models"]
+    custom_nodes = None
+    cn_path = d / "custom_nodes.json"
+    if cn_path.is_file():
+        custom_nodes = json.loads(cn_path.read_text(encoding="utf-8"))
+
+    errors = _validate_bundle(bundle, models if isinstance(models, list) else [], resources, custom_nodes)
+    if errors and not args.allow_unconfirmed:
+        print(json.dumps({"ok": False, "errors": errors, "bundle_dir": str(d)}, ensure_ascii=False))
+        return 2
 
     workflow_id = bundle["workflow_id"]
     version = bundle["version"]

@@ -5,6 +5,6 @@
   "models_file": "models.json",
   "resources_file": "resources.json",
   "schema_file": "schema.json",
-  "custom_nodes_file": "custom_nodes.txt",
+  "custom_nodes_file": "custom_nodes.json",
   "readme_file": "README.md"
 }

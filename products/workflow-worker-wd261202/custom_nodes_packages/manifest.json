@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "name": "wd261202-custom-nodes",
+  "source_root": "WD261202/custom_nodes",
+  "generated_note": "Locked from local WD261202/custom_nodes snapshot. Dirty repos must carry patch files before production build.",
+  "nodes": [
+    {
+      "name": "ComfyUI-KJNodes",
+      "source": "https://github.com/kijai/ComfyUI-KJNodes.git",
+      "ref": "3775437db9f8ab0cca54d1afc79d589a9a27feb7",
+      "commit": "3775437db9f8ab0cca54d1afc79d589a9a27feb7",
+      "branch": "main",
+      "dirty": false,
+      "license": "upstream",
+      "requirements": "requirements.txt",
+      "build_action": "copy+pip-install-requirements",
+      "runtime_action": "extract-to-/opt/ComfyUI/custom_nodes/ComfyUI-KJNodes"
+    },
+    {
+      "name": "ComfyUI-MRV7QA",
+      "source": "local:WD261202/custom_nodes/ComfyUI-MRV7QA",
+      "ref": "local-snapshot",
+      "commit": null,
+      "branch": null,
+      "dirty": true,
+      "dirty_reason": "no git metadata in snapshot; treat as internal source snapshot",
+      "license": "internal",
+      "requirements": null,
+      "build_action": "copy",
+      "runtime_action": "extract-to-/opt/ComfyUI/custom_nodes/ComfyUI-MRV7QA",
+      "sha256": "ed9ccd8a3d2040948215142789d7188491354b49593d331511df9982f93c354d",
+      "class_types": [
+        "MRFaceMatch",
+        "MRFaceMatchMulti",
+        "MRSharpCheck",
+        "MRShotCheck"
+      ],
+      "notes": "Internal local node (no git remote). Required by face-match/sharpness/shot-check QC bundles. Keep unless QC workflows are removed."
+    },
+    {
+      "name": "ComfyUI-Qwen-TTS",
+      "source": "https://github.com/flybirdxx/ComfyUI-Qwen-TTS.git",
+      "ref": "f8f029fab458f7ef09142edd23a6c678856b4850",
+      "commit": "f8f029fab458f7ef09142edd23a6c678856b4850",
+      "branch": "main",
+      "dirty": true,
+      "dirty_reason": "local fixes in nodes.py and qwen_tts/inference/qwen3_tts_model.py",
+      "patches": [
+        "patches/ComfyUI-Qwen-TTS.local-fixes.patch"
+      ],
+      "license": "upstream",
+      "requirements": "requirements.txt",
+      "build_action": "copy+apply-patches+pip-install-requirements",
+      "runtime_action": "extract-to-/opt/ComfyUI/custom_nodes/ComfyUI-Qwen-TTS",
+      "notes": "Provides FB_Qwen3TTSCustomVoice/VoiceDesign/VoiceClone. WD261202 snapshot has local patch (see patches/ComfyUI-Qwen-TTS.local-fixes.patch) fixing multi-segment concat and non_streaming_mode."
+    },
+    {
+      "name": "ComfyUI-Qwen3-TTS",
+      "source": "https://github.com/rekuenkdr/ComfyUI-Qwen3-TTS.git",
+      "ref": "17c22adb80a63c1c51bf74549e71a5cf218f4e1b",
+      "commit": "17c22adb80a63c1c51bf74549e71a5cf218f4e1b",
+      "branch": "main",
+      "dirty": false,
+      "license": "upstream",
+      "requirements": "requirements.txt",
+      "build_action": "copy+pip-install-requirements",
+      "runtime_action": "extract-to-/opt/ComfyUI/custom_nodes/ComfyUI-Qwen3-TTS",
+      "notes": "Provides Qwen3CustomVoice/Qwen3Loader etc (different class names from ComfyUI-Qwen-TTS). Not used by qwen3-tts-custom-voice bundle but used by WD261202 examples; keep if needed."
+    },
+    {
+      "name": "ComfyUI-VideoHelperSuite",
+      "source": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git",
+      "ref": "775ae691ecbab6a6d09a2c186f95d130cf8a10d3",
+      "commit": "775ae691ecbab6a6d09a2c186f95d130cf8a10d3",
+      "branch": "main",
+      "dirty": false,
+      "license": "upstream",
+      "requirements": "requirements.txt",
+      "build_action": "copy+pip-install-requirements",
+      "runtime_action": "extract-to-/opt/ComfyUI/custom_nodes/ComfyUI-VideoHelperSuite"
+    },
+    {
+      "name": "comfyui-minimax-h3-audio-T8",
+      "source": "https://github.com/T8mars/comfyui-minimax-h3-audio-T8.git",
+      "ref": "dc35b4e2d0b65ba699511d0eff34af23f683ba18",
+      "commit": "dc35b4e2d0b65ba699511d0eff34af23f683ba18",
+      "branch": "main",
+      "dirty": false,
+      "license": "upstream",
+      "requirements": "requirements.txt",
+      "build_action": "copy+pip-install-requirements",
+      "runtime_action": "extract-to-/opt/ComfyUI/custom_nodes/comfyui-minimax-h3-audio-T8"
+    },
+    {
+      "name": "rgthree-comfy",
+      "source": "https://github.com/rgthree/rgthree-comfy.git",
+      "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e",
+      "commit": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e",
+      "branch": "main",
+      "dirty": false,
+      "license": "upstream",
+      "requirements": "requirements.txt",
+      "build_action": "copy+pip-install-requirements",
+      "runtime_action": "extract-to-/opt/ComfyUI/custom_nodes/rgthree-comfy"
+    },
+    {
+      "name": "ComfyUI-ComfyMathExpression",
+      "source": "local:products/workflow-worker-wd261202/custom_nodes/ComfyUI-ComfyMathExpression",
+      "ref": "local-snapshot",
+      "commit": null,
+      "branch": null,
+      "dirty": true,
+      "dirty_reason": "internal minimal node; no git metadata",
+      "license": "internal",
+      "requirements": null,
+      "build_action": "copy",
+      "runtime_action": "extract-to-/opt/ComfyUI/custom_nodes/ComfyUI-ComfyMathExpression",
+      "class_types": [
+        "ComfyMathExpression"
+      ],
+      "notes": "Minimal safe math-expression node required by minimax-h3-lipsync bundle."
+    }
+  ],
+  "excluded_files": [
+    "example_node.py.example",
+    "websocket_image_save.py"
+  ]
+}

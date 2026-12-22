@@ -2,56 +2,60 @@
   "models": [
     {
       "name": "qwen_image_fp8_e4m3fn.safetensors",
-      "sha256": null,
+      "sha256": "98763a127701eb6fb59096f7742cb3aa7d64ed510b9f4e882d8351f8176e3ce3",
       "target": "diffusion_models/qwen_image_fp8_e4m3fn.safetensors",
       "sources": {
-        "modelscope": {
-          "repo_id": "Comfy-Org/Qwen-Image_ComfyUI",
-          "path": "split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors",
-          "revision": "master"
-        },
         "hf": {
-          "repo_id": "Comfy-Org/Qwen-Image_ComfyUI",
+          "repo_id": "Comfy-Org/Qwen-Image",
           "path": "split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors",
           "revision": "main"
+        },
+        "modelscope": {
+          "repo_id": "Comfy-Org/Qwen-Image",
+          "path": "split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors",
+          "revision": "master"
         }
-      }
+      },
+      "size_bytes": 20430635136,
+      "notes": "Pinned from HuggingFace Comfy-Org/Qwen-Image (split_files)."
     },
     {
       "name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
-      "sha256": null,
+      "sha256": "cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4",
       "target": "text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
       "sources": {
-        "modelscope": {
-          "repo_id": "Comfy-Org/Qwen-Image_ComfyUI",
-          "path": "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
-          "revision": "master"
-        },
         "hf": {
-          "repo_id": "Comfy-Org/Qwen-Image_ComfyUI",
+          "repo_id": "Comfy-Org/Qwen-Image",
           "path": "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
           "revision": "main"
+        },
+        "modelscope": {
+          "repo_id": "Comfy-Org/Qwen-Image",
+          "path": "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+          "revision": "master"
         }
       },
-      "notes": "Public Comfy-Org Qwen-Image/Edit split-file source (HF/ModelScope equivalent); sha256 not pinned in manifest."
+      "notes": "Pinned from HuggingFace Comfy-Org/Qwen-Image (split_files); shared with Qwen-Image-Edit workflows.",
+      "size_bytes": 9384670680
     },
     {
       "name": "qwen_image_vae.safetensors",
-      "sha256": null,
+      "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
       "target": "vae/qwen_image_vae.safetensors",
       "sources": {
-        "modelscope": {
-          "repo_id": "Comfy-Org/Qwen-Image_ComfyUI",
-          "path": "split_files/vae/qwen_image_vae.safetensors",
-          "revision": "master"
-        },
         "hf": {
-          "repo_id": "Comfy-Org/Qwen-Image_ComfyUI",
+          "repo_id": "Comfy-Org/Qwen-Image",
           "path": "split_files/vae/qwen_image_vae.safetensors",
           "revision": "main"
+        },
+        "modelscope": {
+          "repo_id": "Comfy-Org/Qwen-Image",
+          "path": "split_files/vae/qwen_image_vae.safetensors",
+          "revision": "master"
         }
       },
-      "notes": "Public Comfy-Org Qwen-Image/Edit split-file source (HF/ModelScope equivalent); sha256 not pinned in manifest."
+      "notes": "Pinned from HuggingFace Comfy-Org/Qwen-Image (split_files); shared with Qwen-Image-Edit workflows.",
+      "size_bytes": 253806246
     }
   ]
 }

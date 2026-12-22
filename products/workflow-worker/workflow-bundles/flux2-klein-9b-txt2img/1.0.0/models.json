@@ -2,57 +2,60 @@
   "models": [
     {
       "name": "flux-2-klein-9b-fp8.safetensors",
-      "sha256": null,
+      "sha256": "865ba09f5b4c3cbd37a59d661e2b2a23f31a683c4e2c2c2db7b318ce31a7877f",
       "target": "diffusion_models/flux-2-klein-9b-fp8.safetensors",
       "sources": {
-        "hf": {
-          "repo_id": "black-forest-labs/FLUX.2-klein-9b-fp8",
-          "path": "flux-2-klein-9b-fp8.safetensors",
-          "revision": "main"
-        },
         "modelscope": {
           "repo_id": "black-forest-labs/FLUX.2-klein-9b-fp8",
           "path": "flux-2-klein-9b-fp8.safetensors",
           "revision": "master"
+        },
+        "hf": {
+          "repo_id": "black-forest-labs/FLUX.2-klein-9b-fp8",
+          "path": "flux-2-klein-9b-fp8.safetensors",
+          "revision": "main"
         }
       },
-      "notes": "Public HF source (official BFL/Comfy-Org equivalent); sha256 not pinned in manifest."
+      "notes": "Verified from ModelScope+HF API (sha256/size). Prefer ModelScope mirror in CN; HF repo is gated (license acceptance may be required).",
+      "size_bytes": 9433061528
     },
     {
       "name": "qwen_3_8b_fp8mixed.safetensors",
-      "sha256": null,
+      "sha256": "abad16806e0cbabc54e0325d6565847443fe396d5f0be38bb3cd3fe75a1201d6",
       "target": "text_encoders/qwen_3_8b_fp8mixed.safetensors",
       "sources": {
+        "modelscope": {
+          "repo_id": "Comfy-Org/flux2-klein-9B",
+          "path": "split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors",
+          "revision": "master"
+        },
         "hf": {
           "repo_id": "Comfy-Org/flux2-klein-9B-ComfyUI",
           "path": "split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors",
           "revision": "main"
-        },
-        "modelscope": {
-          "repo_id": "Comfy-Org/flux2-klein-9B-ComfyUI",
-          "path": "split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors",
-          "revision": "master"
         }
       },
-      "notes": "Public Comfy-Org/HF equivalent source; sha256 not pinned in manifest."
+      "notes": "Verified from ModelScope Comfy-Org/flux2-klein-9B (sha256/size).",
+      "size_bytes": 8664848742
     },
     {
       "name": "flux2-vae.safetensors",
-      "sha256": null,
+      "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
       "target": "vae/flux2-vae.safetensors",
       "sources": {
+        "modelscope": {
+          "repo_id": "Comfy-Org/flux2-klein-9B",
+          "path": "split_files/vae/flux2-vae.safetensors",
+          "revision": "master"
+        },
         "hf": {
           "repo_id": "Comfy-Org/flux2-dev",
           "path": "split_files/vae/flux2-vae.safetensors",
           "revision": "main"
-        },
-        "modelscope": {
-          "repo_id": "Comfy-Org/flux2-dev",
-          "path": "split_files/vae/flux2-vae.safetensors",
-          "revision": "master"
         }
       },
-      "notes": "Public Comfy-Org/HF equivalent source; sha256 not pinned in manifest."
+      "notes": "Verified from ModelScope Comfy-Org/flux2-klein-9B (sha256/size).",
+      "size_bytes": 336211292
     }
   ]
 }

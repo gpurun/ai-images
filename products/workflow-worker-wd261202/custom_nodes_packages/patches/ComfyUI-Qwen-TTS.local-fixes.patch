@@ -1,0 +1,63 @@
+diff --git a/nodes.py b/nodes.py
+index 04e4610..9314ffa 100644
+--- a/nodes.py
++++ b/nodes.py
+@@ -720,7 +720,8 @@ class VoiceDesignNode:
+         pbar.update_absolute(3, 3, None)
+ 
+         if isinstance(wavs, list) and len(wavs) > 0:
+-            waveform = torch.from_numpy(wavs[0]).float()
++            print("[V7DBG] segments=", len(wavs), [len(w) for w in wavs], flush=True)
++            waveform = torch.from_numpy(np.concatenate([np.asarray(w).reshape(-1) for w in wavs], axis=0)).float()
+             if waveform.ndim == 1:
+                 waveform = waveform.unsqueeze(0).unsqueeze(0)
+             elif waveform.ndim == 2:
+@@ -928,7 +929,7 @@ class VoiceCloneNode:
+         pbar.update_absolute(3, 3, None)
+ 
+         if isinstance(wavs, list) and len(wavs) > 0:
+-            waveform = torch.from_numpy(wavs[0]).float()
++            waveform = torch.from_numpy(np.concatenate([np.asarray(w).reshape(-1) for w in wavs], axis=0)).float()
+             if waveform.ndim == 1:
+                 waveform = waveform.unsqueeze(0).unsqueeze(0)
+             elif waveform.ndim == 2:
+@@ -1031,7 +1032,7 @@ class CustomVoiceNode:
+         pbar.update_absolute(3, 3, None)
+ 
+         if isinstance(wavs, list) and len(wavs) > 0:
+-            waveform = torch.from_numpy(wavs[0]).float()
++            waveform = torch.from_numpy(np.concatenate([np.asarray(w).reshape(-1) for w in wavs], axis=0)).float()
+             if waveform.ndim == 1:
+                 waveform = waveform.unsqueeze(0).unsqueeze(0)
+             elif waveform.ndim == 2:
+diff --git a/qwen_tts/inference/qwen3_tts_model.py b/qwen_tts/inference/qwen3_tts_model.py
+index 7dc3486..eda9538 100644
+--- a/qwen_tts/inference/qwen3_tts_model.py
++++ b/qwen_tts/inference/qwen3_tts_model.py
+@@ -475,7 +475,7 @@ class Qwen3TTSModel:
+         ref_text: Optional[Union[str, List[Optional[str]]]] = None,
+         x_vector_only_mode: Union[bool, List[bool]] = False,
+         voice_clone_prompt: Optional[Union[Dict[str, Any], List[VoiceClonePromptItem]]] = None,
+-        non_streaming_mode: bool = False,
++        non_streaming_mode: bool = True,
+         instruct: Optional[Union[str, List[str]]] = None,
+         **kwargs,
+     ) -> Tuple[List[np.ndarray], int]:
+@@ -649,7 +649,7 @@ class Qwen3TTSModel:
+         text: Union[str, List[str]],
+         instruct: Union[str, List[str]],
+         language: Union[str, List[str]] = None,
+-        non_streaming_mode: bool = False,
++        non_streaming_mode: bool = True,
+         **kwargs,
+     ) -> Tuple[List[np.ndarray], int]:
+         """
+@@ -745,7 +745,7 @@ class Qwen3TTSModel:
+         speaker: Union[str, List[str]],
+         language: Union[str, List[str]] = None,
+         instruct: Optional[Union[str, List[str]]] = None,
+-        non_streaming_mode: bool = False,
++        non_streaming_mode: bool = True,
+         **kwargs,
+     ) -> Tuple[List[np.ndarray], int]:
+         """

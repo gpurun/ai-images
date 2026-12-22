@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_03_出片_H3",
+  "version": "1.0.0",
+  "custom_nodes": [
+    {
+      "name": "comfyui-minimax-h3-audio-T8",
+      "required": true
+    }
+  ]
+}

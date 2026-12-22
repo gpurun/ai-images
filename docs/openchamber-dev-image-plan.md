@@ -1,6 +1,8 @@
 # OpenChamber + ComfyUI 开发镜像方案（K8s Pod）
 
-> 状态：方案文档（不改代码）。  
+> 状态：**部分落地（MVP）**。  
+> 已落地：`products/workflow-worker-openchamber-dev/`（s6-overlay + OpenChamber + ComfyUI + worker + custom_nodes 启动解压 + comfyui-workflow skill）。  
+> 待补：MCP/浏览器面板配置模板、OpenCode 配置模板、Pod YAML 示例文件、远程连接鉴权加固清单。  
 > 目标：把 OpenChamber 加入镜像，作为 **ComfyUI 工作流开发/调试镜像**；本地 OpenChamber Desktop 连接 K8s Pod 中的 OpenChamber，通过 skills / MCP / 浏览器能力完成 Pod 内 ComfyUI 工作流的设计、修改与验证。
 
 ---
@@ -64,8 +66,7 @@ K8s Pod（开发镜像，s6-overlay 作为 PID 1 管理多进程）
   ├─ OpenCode / Agent runtime（由 OpenChamber 管理/调用，按实际发行方式）
   ├─ ComfyUI             (:8188, 自带 Web UI；默认仅 Pod 内/本地回环）
   ├─ workflow-worker API (:8080, 可选，仅内部调试）
-  ├─ skills              (/opt/openchamber/skills 或 workspace .opencode/skills)
-  ├─ MCP 配置            (ComfyUI API / 文件 / git / 可选外部工具)
+  ├─ skills              (/opt/openchamber/skills；MCP/浏览器配置按后续模板补充）
   └─ 共享目录
        ├─ /workspace      (代码/工作流/文档，git worktree)
        ├─ /models         (模型缓存，PVC)
@@ -89,6 +90,34 @@ K8s Pod（开发镜像，s6-overlay 作为 PID 1 管理多进程）
 | skills/MCP | 给 Agent 提供稳定操作入口（workflow/ComfyUI/校验） | 不替代底层服务 |
 
 ---
+
+## 2.2 远程连接方案（本地 OpenChamber -> Pod OpenChamber）
+
+> 目标：本地 OpenChamber Desktop/CLI 连接 K8s Pod 内的 OpenChamber，用同一套 UI/Agent 操作 Pod 内工作区与 ComfyUI。
+
+参考（OpenChamber 官方文档/README）：
+- `Connect a Device`：`https://docs.openchamber.dev/connect-devices/`（设备配对 QR / `openchamber connect-url --port 3000 --qr` / `--relay`）
+- `Remote instances`/Machines：`https://docs.openchamber.dev/remote-instances/`（配对、直连地址、SSH）
+- `Private Relay`：`https://docs.openchamber.dev/private-relay/`（Anywhere 走端到端加密中继）
+- CLI：`openchamber serve --host 0.0.0.0 --port 4096 --ui-password ...`（见 README）
+
+### 推荐路径（按安全/易用排序）
+
+1. **本地 Desktop + SSH/直连地址（内网/跳板）**（推荐开发默认）
+   - Pod 暴露 OpenChamber `4096` 仅在集群内；本地通过 `kubectl port-forward pod/<name> 4096:4096` 或 SSH 跳板转发后，在 Desktop 中添加 Machine（地址 `http://127.0.0.1:4096`）或使用配对链接。
+   - 优点：不暴露公网入口；与现有 K8s 权限模型一致。
+2. **配对链接/QR（OpenChamber 原生）**
+   - Pod 内服务已启动时，在可访问该实例的 UI 中生成 QR/链接；或在 Pod 内执行 `openchamber connect-url --port 4096 --qr`（仅本地网络）/`openchamber connect-url --relay --qr`（Anywhere）。
+   - `--relay` 适合 Pod 无法被本地直连时（通过 OpenChamber Private Relay，端到端加密）；需要确认镜像内 OpenChamber 版本/网络允许外联。
+3. **反向代理/Tailscale/VPN（团队环境）**
+   - 通过内网网关暴露 OpenChamber（必须加 UI 密码/SSO/VPN）；ComfyUI/Worker 仍只监听 localhost。
+
+### Pod 内必须满足的条件
+
+- OpenChamber 监听 `0.0.0.0:4096`（容器内）。
+- 设置 `OPENCHAMBER_UI_PASSWORD`（或等效鉴权）；禁止无鉴权暴露。
+- 本地到 Pod 的链路二选一：port-forward / VPN / 内网反代 / OpenChamber relay。
+- ComfyUI `8188`、Worker `8080` 继续绑定 `127.0.0.1`，仅供 Pod 内 Agent/浏览器/调试使用。
 
 ## 3. 镜像方案
 
@@ -143,11 +172,9 @@ RUN set -eux; \
     tar --zstd -cf /opt/comfyui-assets/custom_nodes.tar.zst -C /tmp custom-nodes-src; \
     rm -rf /tmp/custom-nodes-src
 
-# 5) s6 service 定义 + skills / MCP 配置模板
+# 5) s6 service 定义 + skills
 COPY products/workflow-worker-openchamber-dev/s6/ /etc/s6-overlay/
 COPY products/workflow-worker-openchamber-dev/skills/ /opt/openchamber/skills/
-COPY products/workflow-worker-openchamber-dev/mcp/ /opt/openchamber/mcp/
-COPY products/workflow-worker-openchamber-dev/opencode/ /opt/openchamber/opencode/
 
 ENV OPENCHAMBER_HOST=0.0.0.0 \
     OPENCHAMBER_PORT=4096 \
@@ -192,30 +219,16 @@ CMD []
   └─ longrun: openchamber        # OpenChamber Server (4096)
 ```
 
-建议目录结构：
+实际已落地目录（MVP）：
 
 ```text
-products/workflow-worker-openchamber-dev/s6/
-  s6-rc.d/
-    init-dirs/up
-    init-dirs/type                  # oneshot
-    init-opencode/up
-    init-opencode/type              # oneshot
-    comfyui/run
-    comfyui/finish
-    comfyui/type                    # longrun
-    wait-comfyui/up
-    wait-comfyui/type               # oneshot
-    worker/run
-    worker/finish
-    worker/type                     # longrun
-    openchamber/run
-    openchamber/finish
-    openchamber/type                # longrun
-    user/contents.d/                # 启用的服务列表
-  scripts/
-    init-dirs.sh
-    wait-comfyui.sh
+products/workflow-worker-openchamber-dev/
+  Dockerfile
+  README.md
+  s6/
+    s6-rc.d/{init-dirs,init-custom-nodes,init-opencode,wait-comfyui,comfyui,worker,openchamber,user}/...
+    scripts/{init-dirs.sh,init-custom-nodes.sh,init-opencode.sh,wait-comfyui.sh}
+  skills/comfyui-workflow/SKILL.md
 ```
 
 #### 3.3.3 启动顺序与依赖
@@ -223,7 +236,7 @@ products/workflow-worker-openchamber-dev/s6/
 1. `init-dirs`（oneshot）：创建 `/workspace`、`/models`、`/output`、`/input`、`/var/lib/worker`、`/var/lib/openchamber`；复用 workflow-worker 的模型目录软链逻辑（`/models/* -> /opt/ComfyUI/models/*`，`/output,/input` 软链）。
 2. `init-custom-nodes`（oneshot）：解压自定义节点归档到 ComfyUI custom_nodes 目录（默认 `/opt/ComfyUI/custom_nodes`）。
    - 归档位置：`/opt/comfyui-assets/custom_nodes.tar.zst`（或 `.tar.gz`）
-   - 解压策略：先解压到临时目录，再原子替换/合并；校验 marker（如 `.installed-version`）避免每次启动全量覆盖
+   - 解压策略：先解压到临时目录，再原子替换；校验 marker（`.bundle-version`，按归档 sha256）避免每次启动全量覆盖（已在 `init-custom-nodes.sh` 实现）
    - 失败策略：解压失败则容器启动失败（避免 ComfyUI 带缺节点状态启动）
 3. `init-opencode`（oneshot）：把镜像内置 skills/MCP 模板合并到 OpenCode 配置目录（不覆盖用户挂载的密钥配置）。
 4. `comfyui`（longrun）：启动 ComfyUI Web UI。

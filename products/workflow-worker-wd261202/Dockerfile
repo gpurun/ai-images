@@ -33,11 +33,13 @@ ARG COMFYUI_VHS_REF=775ae69
 ARG COMFYUI_MINIMAX_H3_T8_REF=dc35b4e
 ARG RGTHREE_REF=bc48c6a
 
+COPY products/workflow-worker-wd261202/custom_nodes_packages/patches/ /tmp/custom-node-patches/
 RUN set -eux; \
     cd /opt/ComfyUI/custom_nodes; \
     clone_pin() { local url="$1" name="$2" ref="$3"; git clone --filter=blob:none --no-checkout "$url" "$name"; git -C "$name" checkout "$ref"; }; \
     clone_pin https://github.com/kijai/ComfyUI-KJNodes.git ComfyUI-KJNodes ${COMFYUI_KJNODES_REF}; \
     clone_pin https://github.com/flybirdxx/ComfyUI-Qwen-TTS.git ComfyUI-Qwen-TTS ${COMFYUI_QWEN_TTS_REF}; \
+    git -C ComfyUI-Qwen-TTS apply /tmp/custom-node-patches/ComfyUI-Qwen-TTS.local-fixes.patch; \
     clone_pin https://github.com/rekuenkdr/ComfyUI-Qwen3-TTS.git ComfyUI-Qwen3-TTS ${COMFYUI_QWEN3_TTS_REF}; \
     clone_pin https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git ComfyUI-VideoHelperSuite ${COMFYUI_VHS_REF}; \
     clone_pin https://github.com/T8mars/comfyui-minimax-h3-audio-T8.git comfyui-minimax-h3-audio-T8 ${COMFYUI_MINIMAX_H3_T8_REF}; \
@@ -66,6 +68,7 @@ RUN set -eux; \
 
 # Local/custom WD nodes (not reliably pinned by public repo in ENV_MANIFEST)
 COPY products/workflow-worker-wd261202/custom_nodes/ComfyUI-MRV7QA /opt/ComfyUI/custom_nodes/ComfyUI-MRV7QA
+COPY products/workflow-worker-wd261202/custom_nodes/ComfyUI-ComfyMathExpression /opt/ComfyUI/custom_nodes/ComfyUI-ComfyMathExpression
 COPY products/workflow-worker-wd261202/custom_nodes/websocket_image_save.py /opt/ComfyUI/custom_nodes/websocket_image_save.py
 
 # Worker code + converted WD bundles

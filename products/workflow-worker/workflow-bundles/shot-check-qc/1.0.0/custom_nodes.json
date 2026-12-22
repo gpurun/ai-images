@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_11_穿帮检测",
+  "version": "1.0.0",
+  "custom_nodes": [
+    {
+      "name": "ComfyUI-MRV7QA",
+      "required": true
+    },
+    {
+      "name": "ComfyUI-VideoHelperSuite",
+      "required": true
+    }
+  ]
+}

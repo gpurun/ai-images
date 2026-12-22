@@ -3,47 +3,53 @@
     {
       "name": "yunet.onnx",
       "target": "yunet.onnx",
-      "sha256": null,
+      "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+      "size_bytes": 232589,
       "sources": {
         "hf": {
-          "repo_id": "opencv/opencv_zoo",
-          "path": "models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+          "repo_id": "opencv/face_detection_yunet",
+          "path": "face_detection_yunet_2023mar.onnx",
           "revision": "main"
         },
-        "oss": {
-          "url": "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"
+        "modelscope": {
+          "url": "https://hf-mirror.com/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx"
         }
       },
-      "notes": "OpenCV YuNet face detector. Source is public opencv_zoo; sha256 not pinned."
+      "notes": "OpenCV YuNet face detector (2023mar). Required by MRV7QA face/sharp/shot QC nodes."
     },
     {
       "name": "face_recognition_sface_2021dec.onnx",
       "target": "face_recognition_sface_2021dec.onnx",
-      "sha256": null,
+      "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+      "size_bytes": 38696353,
       "sources": {
         "hf": {
-          "repo_id": "opencv/opencv_zoo",
-          "path": "models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
+          "repo_id": "opencv/face_recognition_sface",
+          "path": "face_recognition_sface_2021dec.onnx",
           "revision": "main"
         },
-        "oss": {
-          "url": "https://github.com/opencv/opencv_zoo/raw/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx"
+        "modelscope": {
+          "url": "https://hf-mirror.com/opencv/face_recognition_sface/resolve/main/face_recognition_sface_2021dec.onnx"
         }
       },
-      "notes": "OpenCV SFace recognition model. Public opencv_zoo; sha256 not pinned."
+      "notes": "OpenCV SFace recognition model. Fallback/alternative recognizer used by MRV7QA."
     },
     {
       "name": "w600k_r50.onnx",
       "target": "insightface/models/buffalo_l/w600k_r50.onnx",
-      "sha256": null,
+      "sha256": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43",
+      "size_bytes": 174383860,
       "sources": {
         "hf": {
           "repo_id": "public-data/insightface",
           "path": "models/buffalo_l/w600k_r50.onnx",
           "revision": "main"
+        },
+        "modelscope": {
+          "url": "https://hf-mirror.com/public-data/insightface/resolve/main/models/buffalo_l/w600k_r50.onnx"
         }
       },
-      "notes": "InsightFace buffalo_l recognition model file. Verify exact public file path/sha256 before production; alternative: download buffalo_l pack."
+      "notes": "InsightFace buffalo_l recognition model (w600k_r50). Primary recognizer for MRV7QA."
     }
   ]
 }

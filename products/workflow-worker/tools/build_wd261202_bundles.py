@@ -288,7 +288,8 @@ def main() -> None:
         }
         (bdir / "schema.json").write_text(json.dumps(schema, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-        (bdir / "custom_nodes.txt").write_text("\n".join(custom_nodes) + ("\n" if custom_nodes else ""), encoding="utf-8")
+        cn_manifest = {"schema_version":1,"workflow_id":wf_id,"version":version,"custom_nodes":[({"name":n,"required":True,**({"status":"unconfirmed"} if n.lower().startswith("todo") else {}),**({"status":"verify"} if ("verify" in n.lower() or "built-in" in n.lower()) else {})}) for n in custom_nodes]}
+        (bdir / "custom_nodes.json").write_text(json.dumps(cn_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         readme = f"""# {workflow_id}
 
 - Source: `{p.name}`
@@ -309,7 +310,7 @@ Verify model sources/sha256, input schema, and ComfyUI/node compatibility before
             "models_file": "models.json",
             "resources_file": "resources.json",
             "schema_file": "schema.json",
-            "custom_nodes_file": "custom_nodes.txt",
+            "custom_nodes_file": "custom_nodes.json",
             "readme_file": "README.md",
         }
         (bdir / "bundle.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

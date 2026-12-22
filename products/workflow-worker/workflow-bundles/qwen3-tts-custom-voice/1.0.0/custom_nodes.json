@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "workflow_id": "V7WF_09_台词配音_Qwen3TTS",
+  "version": "1.0.0",
+  "custom_nodes": [
+    {
+      "name": "ComfyUI-Qwen-TTS",
+      "required": true,
+      "status": "ready",
+      "source": "https://github.com/flybirdxx/ComfyUI-Qwen-TTS.git",
+      "ref": "f8f029fab458f7ef09142edd23a6c678856b4850",
+      "notes": "Provides FB_Qwen3TTSCustomVoice. WD261202 snapshot has local patch (see custom_nodes_packages/patches/ComfyUI-Qwen-TTS.local-fixes.patch)."
+    },
+    {
+      "name": "ComfyUI-builtin-audio",
+      "required": true,
+      "status": "builtin",
+      "notes": "SaveAudio is a ComfyUI core node; no extra package required."
+    }
+  ]
+}
