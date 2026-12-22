@@ -1,0 +1,19 @@
+{
+  "workflow_id": "custom-qwen-txt2img",
+  "version": "0.1.0",
+  "category": "image",
+  "gpu": "24GB+",
+  "timeout_seconds": 900,
+  "custom_nodes": [],
+  "class_types": [
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "EmptySD3LatentImage",
+    "KSampler",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+  ],
+  "notes": "Auto-packaged workflow bundle. Verify model sources/sha256 and node compatibility before production."
+}

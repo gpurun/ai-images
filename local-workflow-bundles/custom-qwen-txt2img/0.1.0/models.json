@@ -1,0 +1,25 @@
+{
+  "models": [
+    {
+      "name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "sha256": null,
+      "target": "models/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "sources": {},
+      "notes": "TODO: map target dir (diffusion_models/text_encoders/vae/...) and fill sources+sha256 before production."
+    },
+    {
+      "name": "qwen_image_fp8_e4m3fn.safetensors",
+      "sha256": null,
+      "target": "models/qwen_image_fp8_e4m3fn.safetensors",
+      "sources": {},
+      "notes": "TODO: map target dir (diffusion_models/text_encoders/vae/...) and fill sources+sha256 before production."
+    },
+    {
+      "name": "qwen_image_vae.safetensors",
+      "sha256": null,
+      "target": "models/qwen_image_vae.safetensors",
+      "sources": {},
+      "notes": "TODO: map target dir (diffusion_models/text_encoders/vae/...) and fill sources+sha256 before production."
+    }
+  ]
+}

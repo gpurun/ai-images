@@ -1,0 +1,16 @@
+{
+  "workflow_id": "custom-qwen-txt2img",
+  "version": "0.1.0",
+  "slug": "custom-qwen-txt2img",
+  "title": "自定义 Qwen 文生图",
+  "workflow_file": "workflow.json",
+  "models_file": "models.json",
+  "resources_file": "resources.json",
+  "schema_file": "schema.json",
+  "params_file": "params.json",
+  "custom_nodes_file": "custom_nodes.txt",
+  "readme_file": "README.md",
+  "archive_file": "0.1.0.tar.gz",
+  "archive_sha256": "b0c26d756ab0e1a5892f2663d1ddd36bd37b324cd6c4d139c622648f57594a3b",
+  "archive_size_bytes": 1812
+}

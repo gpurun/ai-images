@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "workflow_id": "custom-qwen-txt2img",
+  "version": "0.1.0",
+  "bindings": {
+    "prompt": {
+      "node_id": "4",
+      "input": "text"
+    },
+    "prompt_5": {
+      "node_id": "5",
+      "input": "text"
+    },
+    "width": {
+      "node_id": "6",
+      "input": "width"
+    },
+    "height": {
+      "node_id": "6",
+      "input": "height"
+    },
+    "batch_size": {
+      "node_id": "6",
+      "input": "batch_size"
+    },
+    "seed": {
+      "node_id": "7",
+      "input": "seed"
+    },
+    "steps": {
+      "node_id": "7",
+      "input": "steps"
+    },
+    "cfg": {
+      "node_id": "7",
+      "input": "cfg"
+    },
+    "sampler": {
+      "node_id": "7",
+      "input": "sampler_name"
+    },
+    "scheduler": {
+      "node_id": "7",
+      "input": "scheduler"
+    },
+    "denoise": {
+      "node_id": "7",
+      "input": "denoise"
+    },
+    "filename_prefix": {
+      "node_id": "9",
+      "input": "filename_prefix"
+    }
+  }
+}

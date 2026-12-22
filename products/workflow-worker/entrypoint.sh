@@ -86,6 +86,7 @@ bootstrap_bound_workflow_if_needed() {
 
 case "${MODE}" in
   worker)
+    bootstrap_bound_workflow_if_needed
     start_comfy_bg
     wait_comfy
     export PYTHONPATH="/opt/worker:${PYTHONPATH:-}"

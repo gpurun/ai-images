@@ -33,6 +33,11 @@ __pycache__/
 *.pt
 *.gguf
 
+# Allow explicitly baked model assets for specific image builds
+!products/workflow-worker-wd261202/model-assets/**
+!products/workflow-worker-wd261202/model-assets/**/*.safetensors
+!products/workflow-worker-wd261202/model-assets/**/*.pth
+
 # Data directories
 data/
 models/

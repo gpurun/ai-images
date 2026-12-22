@@ -1,0 +1,95 @@
+# =============================================================================
+# Product: workflow-worker-wd261202 (H3 first-last-frame + 4x upscale, models baked in)
+# For local/controlled deployment where image startup must not download models.
+# =============================================================================
+
+ARG BASE_IMAGE=engine/comfyui:v0.49.0-torch2.8
+FROM ${BASE_IMAGE}
+
+ENV WORKER_API_PORT=8080 \
+    COMFYUI_PORT=8188 \
+    COMFYUI_LISTEN_HOST=127.0.0.1 \
+    MODEL_CACHE_DIR=/var/lib/worker/models \
+    WORKFLOW_BUNDLE_CACHE_DIR=/var/lib/worker/bundles \
+    WORKFLOW_BUNDLE_LOCAL_DIR=/opt/worker/workflow-bundles \
+    WEIGHTS_ROOT=/models \
+    MODEL_SOURCE_ORDER=hf,modelscope,oss \
+    DATABASE_URL=sqlite+aiosqlite:////var/lib/worker/worker.db \
+    PYTHONPATH=/opt/worker \
+    HF_HOME=/models/hf \
+    WORKFLOW_IDS=minimax-h3-first-last-frame,video-upscale-4x \
+    WORKFLOW_VERSION=1.0.0
+
+# Worker runtime deps (no torch/cuda pins; comes from engine/comfyui)
+COPY products/workflow-worker/requirements.txt /tmp/workflow-worker-requirements.txt
+RUN python -m pip install --no-cache-dir -r /tmp/workflow-worker-requirements.txt \
+    && rm -f /tmp/workflow-worker-requirements.txt
+
+# WD custom nodes (pinned to ENV_MANIFEST commits where available)
+ARG COMFYUI_KJNODES_REF=3775437
+ARG COMFYUI_QWEN_TTS_REF=f8f029f
+ARG COMFYUI_QWEN3_TTS_REF=17c22ad
+ARG COMFYUI_VHS_REF=775ae69
+ARG COMFYUI_MINIMAX_H3_T8_REF=dc35b4e
+ARG RGTHREE_REF=bc48c6a
+
+COPY products/workflow-worker-wd261202/custom_nodes_packages/patches/ /tmp/custom-node-patches/
+RUN set -eux; \
+    cd /opt/ComfyUI/custom_nodes; \
+    clone_pin() { local url="$1" name="$2" ref="$3"; git clone --filter=blob:none --no-checkout "$url" "$name"; git -C "$name" checkout "$ref"; }; \
+    clone_pin https://github.com/kijai/ComfyUI-KJNodes.git ComfyUI-KJNodes ${COMFYUI_KJNODES_REF}; \
+    clone_pin https://github.com/flybirdxx/ComfyUI-Qwen-TTS.git ComfyUI-Qwen-TTS ${COMFYUI_QWEN_TTS_REF}; \
+    git -C ComfyUI-Qwen-TTS apply /tmp/custom-node-patches/ComfyUI-Qwen-TTS.local-fixes.patch; \
+    clone_pin https://github.com/rekuenkdr/ComfyUI-Qwen3-TTS.git ComfyUI-Qwen3-TTS ${COMFYUI_QWEN3_TTS_REF}; \
+    clone_pin https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git ComfyUI-VideoHelperSuite ${COMFYUI_VHS_REF}; \
+    clone_pin https://github.com/T8mars/comfyui-minimax-h3-audio-T8.git comfyui-minimax-h3-audio-T8 ${COMFYUI_MINIMAX_H3_T8_REF}; \
+    clone_pin https://github.com/rgthree/rgthree-comfy.git rgthree-comfy ${RGTHREE_REF}
+
+# Local/custom WD nodes (not reliably pinned by public repo in ENV_MANIFEST)
+COPY products/workflow-worker-wd261202/custom_nodes/ComfyUI-MRV7QA /opt/ComfyUI/custom_nodes/ComfyUI-MRV7QA
+COPY products/workflow-worker-wd261202/custom_nodes/ComfyUI-ComfyMathExpression /opt/ComfyUI/custom_nodes/ComfyUI-ComfyMathExpression
+COPY products/workflow-worker-wd261202/custom_nodes/websocket_image_save.py /opt/ComfyUI/custom_nodes/websocket_image_save.py
+
+# Optional node deps (best-effort; do not fail image if requirements are empty)
+RUN set -eux; \
+    for req in \
+      /opt/ComfyUI/custom_nodes/ComfyUI-KJNodes/requirements.txt \
+      /opt/ComfyUI/custom_nodes/ComfyUI-Qwen-TTS/requirements.txt \
+      /opt/ComfyUI/custom_nodes/ComfyUI-VideoHelperSuite/requirements.txt \
+      /opt/ComfyUI/custom_nodes/comfyui-minimax-h3-audio-T8/requirements.txt \
+      /opt/ComfyUI/custom_nodes/rgthree-comfy/requirements.txt; do \
+      if [ -f "$req" ]; then python -m pip install --no-cache-dir -r "$req" || echo "WARN: failed $req"; fi; \
+    done
+
+# Torch runtime may be custom (engine/comfyui). Pin WD261202 torch stack for H3 compatibility.
+ARG INSTALL_TORCH_STACK=1
+RUN if [ "${INSTALL_TORCH_STACK}" = "1" ]; then \
+      python -m pip install --no-cache-dir --force-reinstall --index-url https://download.pytorch.org/whl/cu129 \
+        torch==2.8.0+cu129 torchvision==0.23.0+cu129 torchaudio==2.8.0+cu129; \
+    fi
+
+# Worker + entrypoint + local workflow bundles
+COPY products/workflow-worker/worker /opt/worker/worker
+COPY products/workflow-worker/entrypoint.sh /entrypoint.sh
+COPY products/workflow-worker/workflow-bundles /opt/worker/workflow-bundles
+RUN chmod +x /entrypoint.sh \
+    && mkdir -p /models /var/lib/worker /opt/worker/workflow-bundles \
+    && ln -sfn /models /opt/ComfyUI/models
+
+# Bake models into image for selected workflows (no runtime model download)
+# Prepare model assets locally first (not committed to git):
+#   products/workflow-worker-wd261202/model-assets/h3-first-last-upscale/
+#     diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+#     text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors
+#     vae/minimax_h3_video_vae_fp16.safetensors
+#     upscale_models/4x-UltraSharp.pth
+RUN mkdir -p /models/diffusion_models /models/vae /models/text_encoders /models/upscale_models
+COPY products/workflow-worker-wd261202/model-assets/h3-first-last-upscale/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors /models/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+COPY products/workflow-worker-wd261202/model-assets/h3-first-last-upscale/vae/minimax_h3_video_vae_fp16.safetensors /models/vae/minimax_h3_video_vae_fp16.safetensors
+COPY products/workflow-worker-wd261202/model-assets/h3-first-last-upscale/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors /models/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors
+COPY products/workflow-worker-wd261202/model-assets/h3-first-last-upscale/upscale_models/4x-UltraSharp.pth /models/upscale_models/4x-UltraSharp.pth
+
+WORKDIR /opt/ComfyUI
+EXPOSE 8080 8188
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["worker"]

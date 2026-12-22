@@ -1,0 +1,135 @@
+{
+  "workflow_id": "custom-qwen-txt2img",
+  "version": "0.1.0",
+  "title": "自定义 Qwen 文生图",
+  "description": "Packaged workflow bundle.",
+  "inputs": [
+    {
+      "name": "prompt",
+      "type": "string",
+      "default": "%PROMPT%",
+      "description": "Maps to node 4.text",
+      "target": {
+        "node_id": "4",
+        "input": "text"
+      }
+    },
+    {
+      "name": "prompt_5",
+      "type": "string",
+      "default": "",
+      "description": "Maps to node 5.text",
+      "target": {
+        "node_id": "5",
+        "input": "text"
+      }
+    },
+    {
+      "name": "width",
+      "type": "integer",
+      "default": 832,
+      "description": "Maps to node 6.width",
+      "target": {
+        "node_id": "6",
+        "input": "width"
+      }
+    },
+    {
+      "name": "height",
+      "type": "integer",
+      "default": 1216,
+      "description": "Maps to node 6.height",
+      "target": {
+        "node_id": "6",
+        "input": "height"
+      }
+    },
+    {
+      "name": "batch_size",
+      "type": "integer",
+      "default": 1,
+      "description": "Maps to node 6.batch_size",
+      "target": {
+        "node_id": "6",
+        "input": "batch_size"
+      }
+    },
+    {
+      "name": "seed",
+      "type": "integer",
+      "default": 42,
+      "description": "Maps to node 7.seed",
+      "target": {
+        "node_id": "7",
+        "input": "seed"
+      }
+    },
+    {
+      "name": "steps",
+      "type": "integer",
+      "default": 25,
+      "description": "Maps to node 7.steps",
+      "target": {
+        "node_id": "7",
+        "input": "steps"
+      }
+    },
+    {
+      "name": "cfg",
+      "type": "number",
+      "default": 2.5,
+      "description": "Maps to node 7.cfg",
+      "target": {
+        "node_id": "7",
+        "input": "cfg"
+      }
+    },
+    {
+      "name": "sampler",
+      "type": "string",
+      "default": "euler",
+      "description": "Maps to node 7.sampler_name",
+      "target": {
+        "node_id": "7",
+        "input": "sampler_name"
+      }
+    },
+    {
+      "name": "scheduler",
+      "type": "string",
+      "default": "simple",
+      "description": "Maps to node 7.scheduler",
+      "target": {
+        "node_id": "7",
+        "input": "scheduler"
+      }
+    },
+    {
+      "name": "denoise",
+      "type": "number",
+      "default": 1.0,
+      "description": "Maps to node 7.denoise",
+      "target": {
+        "node_id": "7",
+        "input": "denoise"
+      }
+    },
+    {
+      "name": "filename_prefix",
+      "type": "string",
+      "default": "v7wf/qwen",
+      "description": "Maps to node 9.filename_prefix",
+      "target": {
+        "node_id": "9",
+        "input": "filename_prefix"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "files",
+      "type": "array<string>",
+      "description": "ComfyUI output files."
+    }
+  ]
+}
