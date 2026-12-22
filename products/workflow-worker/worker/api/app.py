@@ -155,7 +155,13 @@ def create_app(
             cache_ok = False
         ready = await comfy.is_ready()
         poller_ok = worker_poller.running
-        status = "ok" if ready and cache_ok and poller_ok else "degraded"
+        bound_workflow = bool((os.environ.get("WORKFLOW_ID") or os.environ.get("WORKFLOW_IDS") or "").strip())
+        claim_config_ok = bool(settings.gpurun_base_url and settings.worker_credential and settings.worker_id)
+        if bound_workflow and not claim_config_ok:
+            logger.warning(
+                "workflow-bound worker missing claim config: GPURUN_BASE_URL/WORKFLOW_WORKER_TOKEN/WORKER_ID required"
+            )
+        status = "ok" if ready and cache_ok and poller_ok and (not bound_workflow or claim_config_ok) else "degraded"
         return HealthResponse(status=status, comfyui_ready=ready, cache_writable=cache_ok, version=__version__)
 
     @app.get("/internal/workflows")
